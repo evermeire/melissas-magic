@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Melissa's Magic</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
-<meta name="claude:search" content="Melissa's Magic is a browser match-three puzzle game full of cats and dogs. Swap neighbouring kittens, puppies, paw prints and bones with the arrow keys, mouse or touch to line up three or more, set off chain reactions, and reach each playdate's score before the moves run out.">
+<meta name="claude:search" content="Melissa's Magic is a browser match-three puzzle game full of cats and dogs. Swap neighbouring kittens, puppies, paw prints and bones with the arrow keys, mouse or touch to line up three or more, set off chain reactions, and reach each round's score before the moves run out.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -46,6 +46,9 @@ aside{display:grid;gap:12px}
 .crew span{display:block;font-size:13px;line-height:1.2;color:var(--ink)}
 footer{padding:4px 16px 24px;color:var(--muted);font-size:15px;text-align:center}
 footer b{color:var(--pink)}
+footer p{margin:0 0 14px}
+.qr{display:inline-flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:14px}
+.qr svg{width:148px;height:148px;display:block;border-radius:12px;background:#fff;padding:6px;box-shadow:0 0 0 3px #c58cff}
 .combo{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(28px,6vw,48px);font-weight:800;color:#fff;text-shadow:0 3px 0 var(--pink);pointer-events:none;opacity:0;transition:opacity .2s}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -53,7 +56,7 @@ footer b{color:var(--pink)}
 <body>
 <header>
   <h1>Melissa's Magic</h1>
-  <p>Line up Luca, Finn, Tito and their toys to cast a little magic. Win all three playdates before your moves run out.</p>
+  <p>Line up Luca, Finn, Tito and their toys to cast a little magic. Win all three rounds before your moves run out.</p>
 </header>
 <main>
   <div>
@@ -62,17 +65,17 @@ footer b{color:var(--pink)}
     <div class="combo" id="combo"></div>
     <div class="overlay show" id="ov">
       <h2 id="ovT">Melissa's Magic</h2>
-      <p id="ovP">Made with love for Melissa. Luca, Finn and Tito are each hosting a playdate. Swap neighbouring pets to make rows of three or more, chain matches for bonus points, and reach each target before your moves run out.</p>
+      <p id="ovP">Made with love for Melissa. Luca, Finn and Tito are each hosting a round. Swap neighbouring pets to make rows of three or more, chain matches for bonus points, and reach each target before your moves run out.</p>
       <button id="ovB">Let's play</button>
     </div>
   </div>
   <div class="tools">
     <button id="hintB" type="button">Hint</button>
-    <button id="resetB" type="button">Restart playdate</button>
+    <button id="resetB" type="button">Restart round</button>
   </div>
   </div>
   <aside>
-    <div class="card"><div class="label">Playdate</div><div class="big" id="lvl">1 of 3</div><div class="host" id="host">Hosted by Luca</div></div>
+    <div class="card"><div class="label">Round</div><div class="big" id="lvl">1 of 3</div><div class="host" id="host">Hosted by Luca</div></div>
     <div class="card"><div class="label">Moves left</div><div class="big" id="mv">0</div></div>
     <div class="card wide">
       <div class="row"><div><div class="label">Score</div><div class="big" id="sc">0</div></div><div style="text-align:right"><div class="label">Target</div><div class="big" id="tg">0</div></div></div>
@@ -83,7 +86,7 @@ footer b{color:var(--pink)}
       <ul class="keys">
         <li><b>Arrow keys</b> move the cursor</li>
         <li><b>Space</b> or <b>Enter</b> picks up a pet, then an <b>arrow</b> swaps it</li>
-        <li><b>H</b> or the <b>Hint</b> button shows a hint, <b>R</b> or <b>Restart playdate</b> starts the playdate over</li>
+        <li><b>H</b> or the <b>Hint</b> button shows a hint, <b>R</b> or <b>Restart round</b> starts the round over</li>
         <li>Mouse or touch: tap two neighbours, or drag one onto another</li>
       </ul>
     </div>
@@ -93,11 +96,14 @@ footer b{color:var(--pink)}
     </div>
   </aside>
 </main>
-<footer>Made with <b>&hearts;</b> for Melissa, from Eric, Tito, Luca and Finn</footer>
+<footer>
+  <p>Made with <b>&hearts;</b> for Melissa, from Eric</p>
+  <a class="qr" href="https://evermeire.github.io/melissas-magic/"><svg role="img" aria-label="QR code that opens Melissa's Magic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><title>QR code linking to the Melissa's Magic game</title><path fill="#fff" d="M0 0h37v37h-37z"/><path stroke="#2a1446" d="M2 2.5h7m1 0h1m2 0h1m1 0h2m2 0h4m2 0h1m2 0h7m-33 1h1m5 0h1m2 0h1m1 0h7m3 0h2m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h1m4 0h2m1 0h3m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h1m3 0h1m5 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h2m3 0h2m2 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-23 1h1m1 0h1m2 0h1m2 0h1m2 0h4m-24 1h7m5 0h1m1 0h3m2 0h1m1 0h1m1 0h1m2 0h2m3 0h1m-30 1h1m3 0h4m4 0h1m3 0h2m2 0h1m2 0h2m1 0h2m1 0h1m-28 1h2m2 0h3m2 0h2m2 0h1m1 0h3m1 0h3m1 0h1m1 0h2m-31 1h4m3 0h1m1 0h1m2 0h1m2 0h1m4 0h4m3 0h3m1 0h1m-33 1h1m2 0h4m2 0h5m1 0h1m2 0h2m2 0h1m2 0h1m1 0h3m1 0h2m-33 1h2m1 0h2m4 0h1m2 0h1m1 0h1m8 0h1m2 0h1m4 0h2m-33 1h1m3 0h1m1 0h3m7 0h1m3 0h2m3 0h2m2 0h3m-32 1h6m1 0h1m4 0h5m1 0h5m1 0h3m2 0h2m-31 1h7m1 0h3m2 0h5m1 0h1m2 0h1m2 0h1m1 0h2m3 0h1m-33 1h1m3 0h2m1 0h1m2 0h2m1 0h3m3 0h5m2 0h2m1 0h2m1 0h1m-33 1h1m1 0h5m2 0h1m1 0h1m1 0h1m1 0h3m2 0h2m4 0h3m1 0h1m-30 1h1m5 0h1m2 0h3m1 0h1m1 0h7m2 0h1m1 0h4m1 0h1m-32 1h1m2 0h1m1 0h5m2 0h1m4 0h1m3 0h1m1 0h2m1 0h3m-30 1h2m1 0h1m3 0h4m2 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m-33 1h1m2 0h2m1 0h1m6 0h3m4 0h1m4 0h1m3 0h1m1 0h1m-32 1h1m1 0h2m5 0h4m1 0h1m1 0h2m1 0h1m1 0h1m1 0h3m2 0h1m1 0h3m-33 1h1m1 0h1m1 0h1m1 0h1m5 0h6m4 0h1m1 0h5m3 0h1m-25 1h5m2 0h1m1 0h5m2 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m1 0h1m3 0h1m3 0h3m3 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h2m2 0h4m1 0h8m3 0h4m-32 1h1m1 0h3m1 0h1m1 0h1m3 0h3m2 0h3m2 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h1m7 0h1m1 0h4m3 0h1m2 0h2m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h2m4 0h8m1 0h1m-30 1h1m5 0h1m1 0h1m1 0h1m1 0h1m4 0h2m2 0h3m4 0h3m-31 1h7m3 0h1m1 0h1m5 0h2m3 0h5m3 0h1"/></svg><span>Scan to play on your phone</span></a>
+</footer>
 <script>
 {
 const N=8, TYPES=6;
-const LEVELS=[{target:900,moves:20,host:'Luca'},{target:1600,moves:22,host:'Finn'},{target:2400,moves:24,host:'Tito'}];
+const LEVELS=[{target:300,moves:5,host:'Luca'},{target:650,moves:10,host:'Finn'},{target:1000,moves:15,host:'Tito'}];
 const NAMES=['Luca','Finn','Tito','Yarn ball','Paw prints','Treats'];
 const CHEERS=['Purrfect!','Tito approves!','Luca is impressed!','Finn is purring!','Magic, Melissa!'];
 const COLORS=['#d9c3a5','#f7eedc','#e8a640','#7d8cff','#ff6fae','#4fd8c8'];
@@ -192,8 +198,8 @@ function afterTurn(){
   const L=LEVELS[level];
   if(score>=L.target){
     state='over'; beep(660,.15);setTimeout(()=>beep(880,.2),150);
-    if(level===LEVELS.length-1) show('Pure magic, Melissa!','Luca, Finn and Tito are so proud of you. You won all three playdates with a final score of '+score.toLocaleString()+'. Love you!','Play again',()=>startLevel(0));
-    else show(L.host+"'s playdate won!",'Score '+score.toLocaleString()+' with '+moves+' moves left. Next up, '+LEVELS[level+1].host+' is hosting, and wants even more magic.','Go to '+LEVELS[level+1].host+"'s",()=>startLevel(level+1));
+    if(level===LEVELS.length-1) show('Pure magic, Melissa!','Luca, Finn and Tito are so proud of you. You won all three rounds with a final score of '+score.toLocaleString()+'. Love you!','Play again',()=>startLevel(0));
+    else show('Round '+(level+1)+' won!','Score '+score.toLocaleString()+' with '+moves+' moves left. Next up, '+LEVELS[level+1].host+' hosts round '+(level+2)+' and wants even more magic.','Next round',()=>startLevel(level+1));
     return;
   }
   if(moves<=0){

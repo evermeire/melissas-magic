@@ -6,11 +6,11 @@ A cosy cat-and-dog match-three puzzle game, made with love for Melissa, starring
 
 ## How to play
 
-Swap neighbouring pieces to line up three or more of the same kind: Luca (a soft seal point tabby), Finn (a Siamese), Tito (a golden pup), yarn balls, paw prints and treats. Chains score bonus points. Luca, Finn and Tito each host a playdate; reach the target score for all three before your moves run out.
+Swap neighbouring pieces to line up three or more of the same kind: Luca (a soft seal point tabby), Finn (a Siamese), Tito (a golden pup), yarn balls, paw prints and treats. Chains score bonus points. Luca, Finn and Tito each host a round; reach the target score for all three before your moves run out.
 
 - **Arrow keys** move the cursor, **Space** or **Enter** picks up a pet, then an **arrow** swaps it
 - **H** or the **Hint** button shows a possible move
-- **R** or the **Restart playdate** button starts the current playdate over
+- **R** or the **Restart round** button starts the current round over
 - Mouse or touch: tap two neighbours, or drag one onto another
 
 ## About
