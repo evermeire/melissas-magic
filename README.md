@@ -1,12 +1,12 @@
 # Melissa's Magic
 
-A cosy cat-and-dog match-three puzzle game that runs in any web browser.
+A cosy cat-and-dog match-three puzzle game, made with love for Melissa, starring Tito, Luca and Finn.
 
 **Play it:** https://evermeire.github.io/melissas-magic/
 
 ## How to play
 
-Swap neighbouring pets to line up three or more of the same kind: ginger kittens, lilac magic kittens, brown puppies, spotted puppies, paw prints and bones. Chains score bonus points. Reach the target score for each of the three playdates before your moves run out.
+Swap neighbouring pieces to line up three or more of the same kind: Luca (a soft seal point tabby), Finn (a Siamese), Tito (a golden pup), yarn balls, paw prints and treats. Chains score bonus points. Luca, Finn and Tito each host a playdate; reach the target score for all three before your moves run out.
 
 - **Arrow keys** move the cursor, **Space** or **Enter** picks up a pet, then an **arrow** swaps it
 - **H** or the **Hint** button shows a possible move
