@@ -12,9 +12,20 @@
 :root{color-scheme:dark;--bg:#2a1446;--deep:#160a29;--ink:#fff4fb;--muted:#d4b8e8;--accent:#ffc94d;--pink:#ff6fae}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,#5b2a86 0%,var(--bg) 45%,var(--deep) 100%);color:var(--ink);font:16px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center}
-header{width:100%;max-width:980px;padding:18px 16px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header{position:relative;width:100%;max-width:980px;padding:18px 72px 6px 16px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800;color:var(--accent);text-shadow:0 3px 0 #b5306f,0 6px 18px rgba(0,0,0,.4)}
 header p{margin:0;color:var(--muted)}
+.help{position:absolute;top:18px;right:16px;width:48px;height:48px;min-height:48px;padding:0;font-size:26px;font-weight:800;line-height:1;background:#6b3aa0;color:var(--ink);box-shadow:0 4px 0 #3d1d63}
+.help:active{box-shadow:0 2px 0 #3d1d63}
+dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:0;border-radius:20px;padding:20px 22px 22px;background:#2a1446;color:var(--ink);box-shadow:inset 0 0 0 3px #c58cff,0 20px 60px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(10,4,20,.7);backdrop-filter:blur(2px)}
+dialog h2{margin:0 0 8px;font-size:30px;line-height:1.1;color:var(--accent)}
+dialog h3{margin:14px 0 4px;font-size:18px;color:var(--pink)}
+dialog p{margin:0 0 6px}
+dialog table{width:100%;border-collapse:collapse;margin:4px 0 6px}
+dialog td{padding:5px 4px;border-bottom:1px solid #4a2a70}
+dialog td:last-child{text-align:right;font-weight:700}
+dialog .close{display:block;width:100%;margin-top:16px}
 main{width:100%;max-width:980px;padding:8px 16px 24px;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:start}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}}
 .tools{display:flex;gap:12px;margin-top:12px}
@@ -55,9 +66,26 @@ footer p{margin:0 0 14px}
 </head>
 <body>
 <header>
+  <button class="help" id="helpB" type="button" aria-label="How scoring works" aria-haspopup="dialog">?</button>
   <h1>Melissa's Magic</h1>
   <p>Line up Luca, Finn, Tito and their toys to cast a little magic. Win all three rounds before your moves run out.</p>
 </header>
+<dialog id="rules" aria-labelledby="rulesT">
+  <h2 id="rulesT">How scoring works</h2>
+  <p>Every piece you match is worth 10 points, and longer lines earn a bonus.</p>
+  <table>
+    <tr><td>3 in a row</td><td>30 points</td></tr>
+    <tr><td>4 in a row (double)</td><td>80 points</td></tr>
+    <tr><td>5 or more in a row (triple)</td><td>150+ points</td></tr>
+  </table>
+  <h3>Chains</h3>
+  <p>When falling pieces make new matches on their own, each step of the chain multiplies its points: the 2nd match scores &times;2, the 3rd &times;3, and so on. A 5-in-a-row as the 2nd step of a chain is worth 300 points.</p>
+  <h3>L and T shapes</h3>
+  <p>A match that makes an L or T counts its row and its column as two separate matches, and both score.</p>
+  <h3>Winning a round</h3>
+  <p>Reach the target score before your moves run out. Swaps that don't make a match are free and don't use a move.</p>
+  <button class="close" id="rulesX" type="button">Got it</button>
+</dialog>
 <main>
   <div>
   <div class="basket">
@@ -367,6 +395,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);dr
 /* input */
 const DIRS={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],w:[-1,0],s:[1,0],a:[0,-1],d:[0,1]};
 window.addEventListener('keydown',e=>{
+  if(rules.open)return;
   if(state==='menu'||state==='over'){if((e.key==='Enter'||e.key===' ')&&document.activeElement!==ovB){e.preventDefault();ovB.click()}return}
   const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(DIRS[k]){e.preventDefault();const [dr,dc]=DIRS[k];const n={r:cur.r+dr,c:cur.c+dc};if(n.r<0||n.r>=N||n.c<0||n.c>=N)return;
@@ -378,6 +407,10 @@ window.addEventListener('keydown',e=>{
 });
 function doHint(){if(state!=='idle')return;hint=findMove();hintT=2;if(hint)cur={...hint[0]};beep(800,.06,'sine',.04)}
 function doReset(){if(state==='menu'||state==='over')return;startLevel(level)}
+const rules=$('rules');
+$('helpB').addEventListener('click',()=>rules.showModal());
+$('rulesX').addEventListener('click',()=>rules.close());
+rules.addEventListener('click',e=>{if(e.target!==rules)return;const b=rules.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)rules.close()});
 $('hintB').addEventListener('click',()=>{doHint();cv.focus({preventScroll:true})});
 $('resetB').addEventListener('click',()=>{doReset();cv.focus({preventScroll:true})});
 let drag=null;
