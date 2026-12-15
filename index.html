@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melissa's Magic</title>
+<meta name="claude:search" content="Melissa's Magic is a browser match-three puzzle game full of cats and dogs. Swap neighbouring kittens, puppies, paw prints and bones with the arrow keys, mouse or touch to line up three or more, set off chain reactions, and reach each playdate's score before the moves run out.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a1446;--deep:#160a29;--ink:#fff4fb;--muted:#d4b8e8;--accent:#ffc94d;--pink:#ff6fae}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,#5b2a86 0%,var(--bg) 45%,var(--deep) 100%);color:var(--ink);font:16px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center}
+header{width:100%;max-width:980px;padding:18px 16px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800;color:var(--accent);text-shadow:0 3px 0 #b5306f,0 6px 18px rgba(0,0,0,.4)}
+header p{margin:0;color:var(--muted)}
+main{width:100%;max-width:980px;padding:8px 16px 24px;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}}
+.tools{display:flex;gap:12px;margin-top:12px}
+.tools button{flex:1;background:#6b3aa0;color:var(--ink);box-shadow:0 4px 0 #3d1d63}
+.tools button:active{box-shadow:0 2px 0 #3d1d63}
+.tools button:disabled{opacity:.5;cursor:default}
+.basket{position:relative;border-radius:22px;padding:12px;background:linear-gradient(160deg,#8a4fc4,#4a2378);box-shadow:inset 0 0 0 3px #c58cff,0 18px 40px rgba(0,0,0,.45)}
+canvas{display:block;width:100%;aspect-ratio:1;border-radius:14px;background:#3a1d5e;touch-action:none;outline:none}
+canvas:focus-visible{box-shadow:0 0 0 3px var(--accent)}
+.overlay{position:absolute;inset:12px;border-radius:14px;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(28,10,48,.84);backdrop-filter:blur(3px)}
+.overlay.show{display:flex}
+.overlay h2{margin:0 0 6px;font-size:clamp(30px,5vw,44px);line-height:1.05;color:var(--accent)}
+.overlay p{margin:0 0 16px;max-width:34ch;color:var(--ink)}
+button{font:inherit;font-weight:700;font-size:18px;min-height:44px;padding:6px 22px;border:0;border-radius:999px;background:var(--accent);color:#4a2000;cursor:pointer;box-shadow:0 4px 0 #c08a16}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #c08a16}
+aside{display:grid;gap:12px}
+.card{background:rgba(48,20,80,.75);border-radius:16px;padding:12px 16px;box-shadow:inset 0 0 0 2px #6b3aa0}
+.label{color:var(--muted);font-size:14px}
+.big{font-size:34px;font-weight:800;line-height:1.1}
+.bar{height:14px;border-radius:99px;background:#1d0c33;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--accent));transition:width .3s}
+.row{display:flex;justify-content:space-between;gap:10px}
+.keys{font-size:14px;color:var(--muted);margin:0;padding-left:18px}
+.keys b{color:var(--ink)}
+.combo{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(28px,6vw,48px);font-weight:800;color:#fff;text-shadow:0 3px 0 var(--pink);pointer-events:none;opacity:0;transition:opacity .2s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Melissa's Magic</h1>
+  <p>Line up three kittens, puppies or treats to cast a little magic. Win three playdates before your moves run out.</p>
+</header>
+<main>
+  <div>
+  <div class="basket">
+    <canvas id="cv" tabindex="0" aria-label="Game board. Use arrow keys to move, Space to pick up a pet, then an arrow to swap."></canvas>
+    <div class="combo" id="combo"></div>
+    <div class="overlay show" id="ov">
+      <h2 id="ovT">Melissa's Magic</h2>
+      <p id="ovP">Swap neighbouring pets to make rows of three or more. Chains score bonus points. Reach the target score for each playdate before your moves run out.</p>
+      <button id="ovB">Let's play</button>
+    </div>
+  </div>
+  <div class="tools">
+    <button id="hintB" type="button">Hint</button>
+    <button id="resetB" type="button">Restart playdate</button>
+  </div>
+  </div>
+  <aside>
+    <div class="card"><div class="label">Playdate</div><div class="big" id="lvl">1 of 3</div></div>
+    <div class="card"><div class="label">Moves left</div><div class="big" id="mv">0</div></div>
+    <div class="card wide">
+      <div class="row"><div><div class="label">Score</div><div class="big" id="sc">0</div></div><div style="text-align:right"><div class="label">Target</div><div class="big" id="tg">0</div></div></div>
+      <div class="bar"><i id="pb"></i></div>
+    </div>
+    <div class="card wide">
+      <div class="label">Controls</div>
+      <ul class="keys">
+        <li><b>Arrow keys</b> move the cursor</li>
+        <li><b>Space</b> or <b>Enter</b> picks up a pet, then an <b>arrow</b> swaps it</li>
+        <li><b>H</b> or the <b>Hint</b> button shows a hint, <b>R</b> or <b>Restart playdate</b> starts the playdate over</li>
+        <li>Mouse or touch: tap two neighbours, or drag one onto another</li>
+      </ul>
+    </div>
+  </aside>
+</main>
+<script>
+{
+const N=8, TYPES=6;
+const LEVELS=[{target:900,moves:20},{target:1600,moves:22},{target:2400,moves:24}];
+const COLORS=['#ff8c3a','#b98cff','#b07040','#f7f2e8','#ff6fae','#4fd8c8'];
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const ov=$('ov'), ovT=$('ovT'), ovP=$('ovP'), ovB=$('ovB'), comboEl=$('combo');
+let grid=[], level=0, score=0, moves=0, state='menu', cur={r:3,c:3}, sel=null, combo=0, hint=null, hintT=0, pending=null, clearT=0, t=0, size=0, cell=0, sparkles=[], parts=[];
+let audio=null;
+
+function beep(f,d=0.08,type='triangle',v=0.06){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+
+const rnd=n=>Math.floor(Math.random()*n);
+function tile(t,r,c,y){return {t,r,c,x:c,y:y??r,s:1,die:false}}
+
+function makeBoard(){
+  do{
+    grid=[];
+    for(let r=0;r<N;r++){grid[r]=[];for(let c=0;c<N;c++){let t;do{t=rnd(TYPES)}while((c>1&&grid[r][c-1].t===t&&grid[r][c-2].t===t)||(r>1&&grid[r-1][c].t===t&&grid[r-2][c].t===t));grid[r][c]=tile(t,r,c,r-N-1)}}
+  }while(!findMove());
+}
+
+function findMatches(){
+  const m=new Set(); let groups=[];
+  for(let r=0;r<N;r++){let run=1;for(let c=1;c<=N;c++){if(c<N&&grid[r][c]&&grid[r][c-1]&&grid[r][c].t===grid[r][c-1].t)run++;else{if(run>=3){groups.push(run);for(let k=c-run;k<c;k++)m.add(r*N+k)}run=1}}}
+  for(let c=0;c<N;c++){let run=1;for(let r=1;r<=N;r++){if(r<N&&grid[r][c]&&grid[r-1][c]&&grid[r][c].t===grid[r-1][c].t)run++;else{if(run>=3){groups.push(run);for(let k=r-run;k<r;k++)m.add(k*N+c)}run=1}}}
+  return {cells:[...m],groups};
+}
+
+function swapCells(a,b){const ta=grid[a.r][a.c],tb=grid[b.r][b.c];grid[a.r][a.c]=tb;grid[b.r][b.c]=ta;tb.r=a.r;tb.c=a.c;ta.r=b.r;ta.c=b.c}
+
+function findMove(){
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const [dr,dc] of [[0,1],[1,0]]){
+    const r2=r+dr,c2=c+dc; if(r2>=N||c2>=N)continue;
+    swapCells({r,c},{r:r2,c:c2}); const ok=findMatches().cells.length>0; swapCells({r,c},{r:r2,c:c2});
+    if(ok)return [{r,c},{r:r2,c:c2}];
+  }
+  return null;
+}
+
+function startLevel(i){
+  level=i; score=0; moves=LEVELS[i].moves; sel=null; hint=null; combo=0;
+  makeBoard(); state='fall'; pending='settle'; ov.classList.remove('show'); cv.focus({preventScroll:true}); hud();
+}
+
+function hud(){
+  const L=LEVELS[level];
+  $('lvl').textContent=(level+1)+' of '+LEVELS.length;
+  $('sc').textContent=score.toLocaleString();
+  $('tg').textContent=L.target.toLocaleString();
+  $('mv').textContent=moves;
+  $('pb').style.width=Math.min(100,score/L.target*100)+'%';
+}
+
+function adjacent(a,b){return Math.abs(a.r-b.r)+Math.abs(a.c-b.c)===1}
+
+function trySwap(a,b){
+  if(state!=='idle'||!adjacent(a,b))return;
+  hint=null; sel=null; swapCells(a,b); beep(440,.06);
+  state='swap'; pending={a,b};
+}
+
+function settled(){
+  let ok=true;
+  for(const row of grid)for(const T of row){if(!T)continue;if(Math.abs(T.x-T.c)>0.01||Math.abs(T.y-T.r)>0.01){ok=false}}
+  return ok;
+}
+
+function resolve(){
+  const {cells,groups}=findMatches();
+  if(!cells.length){combo=0;afterTurn();return}
+  combo++;
+  let pts=0; for(const g of groups)pts+=g*10*(g>=5?3:g===4?2:1);
+  pts*=combo; score+=pts; hud();
+  for(const k of cells){const T=grid[Math.floor(k/N)][k%N];T.die=true;for(let i=0;i<6;i++)parts.push({x:T.c+.5,y:T.r+.5,vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.12-.03,l:1,col:COLORS[T.t]})}
+  beep(520+combo*90,.12,'sine',.07);
+  if(combo>1){comboEl.textContent='Chain x'+combo+'!';comboEl.style.opacity=1;setTimeout(()=>comboEl.style.opacity=0,700)}
+  state='clear'; clearT=0;
+}
+
+function collapse(){
+  for(let c=0;c<N;c++){
+    let w=N-1;
+    for(let r=N-1;r>=0;r--){const T=grid[r][c];if(!T.die){grid[w][c]=T;T.r=w;w--}}
+    let spawn=-1;
+    for(let r=w;r>=0;r--){grid[r][c]=tile(rnd(TYPES),r,c,spawn);spawn--}
+  }
+  state='fall'; pending='resolve';
+}
+
+function afterTurn(){
+  const L=LEVELS[level];
+  if(score>=L.target){
+    state='over'; beep(660,.15);setTimeout(()=>beep(880,.2),150);
+    if(level===LEVELS.length-1) show('Pure magic!','You won all three playdates with '+moves+' moves to spare on the last one. Final score '+score.toLocaleString()+'.','Play again',()=>startLevel(0));
+    else show('Playdate '+(level+1)+' won!','Score '+score.toLocaleString()+' with '+moves+' moves left. The next playdate asks for more.','Next playdate',()=>startLevel(level+1));
+    return;
+  }
+  if(moves<=0){
+    state='over'; beep(300,.2,'sawtooth',.05);setTimeout(()=>beep(200,.3,'sawtooth',.05),180);
+    show('Out of moves','You reached '+score.toLocaleString()+' of '+L.target.toLocaleString()+' points. The pets got sleepy before the magic was done.','Try again',()=>startLevel(level));
+    return;
+  }
+  if(!findMove()){
+    comboEl.textContent='Shuffle!';comboEl.style.opacity=1;setTimeout(()=>comboEl.style.opacity=0,800);
+    do{const all=grid.flat().map(T=>T.t);for(const T of grid.flat()){T.t=all.splice(rnd(all.length),1)[0];T.y-=N}}while(findMatches().cells.length||!findMove());
+    state='fall'; pending='settle'; return;
+  }
+  state='idle';
+}
+
+let ovAction=null;
+function show(title,text,btn,fn){ovT.textContent=title;ovP.textContent=text;ovB.textContent=btn;ovAction=fn;ov.classList.add('show');setTimeout(()=>ovB.focus(),50)}
+ovB.onclick=()=>{const f=ovAction||(()=>startLevel(0));ovAction=null;f()};
+
+function update(dt){
+  t+=dt;
+  const sp=Math.min(1,dt*14), fall=dt*12;
+  for(const row of grid)for(const T of row){if(!T)continue;
+    T.x+=(T.c-T.x)*sp; if(Math.abs(T.c-T.x)<.01)T.x=T.c;
+    if(state==='fall'||T.y>T.r){ if(T.y<T.r)T.y=Math.min(T.r,T.y+fall); else {T.y+=(T.r-T.y)*sp; if(Math.abs(T.r-T.y)<.01)T.y=T.r} }
+    else {T.y+=(T.r-T.y)*sp; if(Math.abs(T.r-T.y)<.01)T.y=T.r}
+    if(T.die)T.s=Math.max(0,T.s-dt*5);
+  }
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.004;p.l-=dt*1.6}
+  parts=parts.filter(p=>p.l>0);
+  if(state==='swap'&&settled()){
+    if(findMatches().cells.length){moves--;hud();combo=0;resolve()}
+    else{swapCells(pending.a,pending.b);beep(200,.08,'square',.03);state='swapback'}
+  } else if(state==='swapback'&&settled()){state='idle'}
+  else if(state==='clear'){clearT+=dt;if(clearT>.22)collapse()}
+  else if(state==='fall'&&settled()){if(pending==='resolve')resolve();else{state='idle';afterTurn()}}
+  if(hintT>0)hintT-=dt;
+}
+
+/* drawing */
+function resize(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;size=r.width;cv.width=Math.round(size*d);cv.height=Math.round(size*d);ctx.setTransform(d,0,0,d,0,0);cell=size/N}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+
+for(let i=0;i<24;i++)sparkles.push({x:Math.random(),y:Math.random(),r:1+Math.random()*3,v:.02+Math.random()*.05});
+
+function star(x,y,R,r,n,rot=0){ctx.beginPath();for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n-Math.PI/2,rr=i%2?r:R;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath()}
+
+function heart(x,y,r){ctx.beginPath();ctx.moveTo(x,y+r*.9);ctx.bezierCurveTo(x-r*1.4,y-r*.1,x-r*.6,y-r*1.1,x,y-r*.35);ctx.bezierCurveTo(x+r*.6,y-r*1.1,x+r*1.4,y-r*.1,x,y+r*.9);ctx.closePath()}
+
+function eyes(R,col,blink){
+  for(const sx of [-1,1]){
+    if(blink){ctx.strokeStyle='#2a1530';ctx.lineWidth=Math.max(1.5,R*.08);ctx.beginPath();ctx.arc(sx*R*.32,-R*.05,R*.11,Math.PI*.1,Math.PI*.9);ctx.stroke();continue}
+    ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(sx*R*.32,-R*.08,R*.14,R*.17,0,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx*R*.32-R*.04,-R*.14,R*.05,0,7);ctx.fill();
+  }
+}
+
+function catFace(R,col,inner,eyeCol,stripe,blink){
+  const ln=Math.max(1.5,cell*.04);
+  ctx.fillStyle=col;
+  for(const sx of [-1,1]){ // ears
+    ctx.beginPath();ctx.moveTo(sx*R*.88,-R*.05);ctx.lineTo(sx*R*.78,-R*.98);ctx.lineTo(sx*R*.22,-R*.62);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=inner;ctx.beginPath();ctx.moveTo(sx*R*.72,-R*.28);ctx.lineTo(sx*R*.7,-R*.8);ctx.lineTo(sx*R*.36,-R*.58);ctx.closePath();ctx.fill();ctx.fillStyle=col;
+  }
+  ctx.beginPath();ctx.ellipse(0,R*.08,R*.86,R*.76,0,0,7);ctx.fill();ctx.stroke();
+  if(stripe){ctx.strokeStyle=stripe;ctx.lineWidth=ln*1.3;for(const dx of [-.18,0,.18]){ctx.beginPath();ctx.moveTo(dx*R,-R*.62);ctx.lineTo(dx*R*.8,-R*.38);ctx.stroke()}}
+  eyes(R,eyeCol,blink);
+  ctx.fillStyle='#ff8fb8';ctx.beginPath();ctx.moveTo(-R*.11,R*.14);ctx.lineTo(R*.11,R*.14);ctx.lineTo(0,R*.28);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#4a2338';ctx.lineWidth=ln*.8;ctx.beginPath();ctx.moveTo(0,R*.28);ctx.quadraticCurveTo(-R*.1,R*.42,-R*.2,R*.34);ctx.moveTo(0,R*.28);ctx.quadraticCurveTo(R*.1,R*.42,R*.2,R*.34);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=ln*.6;
+  for(const sx of [-1,1])for(const dy of [-.06,.08]){ctx.beginPath();ctx.moveTo(sx*R*.42,R*.24+dy*R*.4);ctx.lineTo(sx*R*1.02,R*.16+dy*R*1.6);ctx.stroke()}
+}
+
+function dogFace(R,col,ear,spots,blink){
+  const ln=Math.max(1.5,cell*.04);
+  ctx.fillStyle=ear;
+  for(const sx of [-1,1]){ctx.save();ctx.translate(sx*R*.72,-R*.2);ctx.rotate(sx*.35);ctx.beginPath();ctx.ellipse(0,R*.25,R*.26,R*.56,0,0,7);ctx.fill();ctx.stroke();ctx.restore()}
+  ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,R*.05,R*.74,R*.8,0,0,7);ctx.fill();ctx.stroke();
+  if(spots){ctx.fillStyle=spots;ctx.beginPath();ctx.ellipse(R*.34,-R*.14,R*.24,R*.22,.3,0,7);ctx.fill();ctx.beginPath();ctx.arc(-R*.42,R*.4,R*.09,0,7);ctx.fill();ctx.beginPath();ctx.arc(-R*.12,-R*.6,R*.08,0,7);ctx.fill()}
+  ctx.fillStyle='rgba(255,240,225,.85)';ctx.beginPath();ctx.ellipse(0,R*.42,R*.4,R*.3,0,0,7);ctx.fill();
+  eyes(R,'#2a1530',blink);
+  ctx.fillStyle='#2a1530';ctx.beginPath();ctx.ellipse(0,R*.26,R*.16,R*.11,0,0,7);ctx.fill();
+  ctx.fillStyle='#ff6f8e';ctx.beginPath();ctx.ellipse(0,R*.6,R*.11,R*.14,0,0,Math.PI);ctx.fill();
+  ctx.strokeStyle='#2a1530';ctx.lineWidth=ln*.8;ctx.beginPath();ctx.moveTo(0,R*.36);ctx.lineTo(0,R*.48);ctx.quadraticCurveTo(-R*.12,R*.6,-R*.22,R*.5);ctx.moveTo(0,R*.48);ctx.quadraticCurveTo(R*.12,R*.6,R*.22,R*.5);ctx.stroke();
+}
+
+function drawPet(type,x,y,s,wob){
+  const R=cell*.38*s; if(R<=0)return;
+  ctx.save(); ctx.translate(x,y);
+  const col=COLORS[type];
+  ctx.lineWidth=Math.max(1.5,cell*.04); ctx.strokeStyle='rgba(30,10,40,.45)';
+  ctx.lineJoin='round'; ctx.fillStyle=col;
+  const blink=((t*.7+wob*.37)%4)<.12;
+  if(type===0){ // ginger tabby kitten
+    ctx.rotate(Math.sin(t*1.5+wob)*.05); catFace(R,col,'#ffc0d0','#3d8a2e','#c95a12',blink);
+  } else if(type===1){ // lilac magic kitten
+    ctx.rotate(Math.sin(t*1.5+wob)*.05); catFace(R,col,'#ffd6f2','#ffd23f',null,blink);
+    ctx.fillStyle='#fff6a8'; star(0,-R*.5,R*.16,R*.07,4,t*.8); ctx.fill();
+  } else if(type===2){ // brown floppy-eared puppy
+    dogFace(R,col,'#6e3d1c',null,blink);
+  } else if(type===3){ // white spotted puppy
+    dogFace(R,col,'#3a2a2e','#3a2a2e',blink);
+  } else if(type===4){ // paw print
+    ctx.rotate(wob*.12-.1);
+    ctx.beginPath();ctx.ellipse(0,R*.3,R*.5,R*.42,0,0,7);ctx.fill();ctx.stroke();
+    for(const [px,py,rx] of [[-.62,-.18,.2],[-.22,-.62,.22],[.22,-.62,.22],[.62,-.18,.2]]){ctx.beginPath();ctx.ellipse(px*R,py*R,rx*R,rx*R*1.2,px*.5,0,7);ctx.fill();ctx.stroke()}
+    ctx.fillStyle='rgba(255,255,255,.55)'; heart(0,R*.32,R*.17); ctx.fill();
+  } else { // dog bone treat
+    ctx.rotate(-.6+Math.sin(t*2+wob)*.08);
+    ctx.beginPath();
+    ctx.rect(-R*.6,-R*.2,R*1.2,R*.4);
+    for(const sx of [-1,1])for(const sy of [-1,1]){ctx.moveTo(sx*R*.68+R*.24,sy*R*.24);ctx.arc(sx*R*.68,sy*R*.24,R*.24,0,7)}
+    ctx.fill();
+    // outline pass
+    ctx.save();ctx.globalCompositeOperation='destination-over';ctx.lineWidth*=2;ctx.stroke();ctx.restore();
+  }
+  ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();ctx.ellipse(-R*.38,-R*.36,R*.16,R*.08,-.6,0,7);ctx.fill();
+  ctx.restore();
+}
+
+function draw(){
+  if(!size)return;
+  ctx.clearRect(0,0,size,size);
+  // cosy quilt checker
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){ctx.fillStyle=(r+c)%2?'#43216b':'#4f2a7c';ctx.fillRect(c*cell,r*cell,cell,cell)}
+  // faint paw prints on the quilt
+  ctx.save();ctx.globalAlpha=.07;ctx.fillStyle='#fff';
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){if((r*3+c*5)%7)continue;const x=(c+.5)*cell,y=(r+.5)*cell,k=cell*.12;ctx.beginPath();ctx.ellipse(x,y+k*.6,k*1.1,k*.9,0,0,7);ctx.fill();for(const [px,py] of [[-1.2,-.5],[-.4,-1.3],[.4,-1.3],[1.2,-.5]]){ctx.beginPath();ctx.arc(x+px*k,y+py*k,k*.42,0,7);ctx.fill()}}
+  ctx.restore();
+  // twinkling sparkles
+  for(const b of sparkles){b.y-=b.v*.016;if(b.y<-.05){b.y=1.05;b.x=Math.random()}const a=.25+.25*Math.sin(t*3+b.x*20);ctx.fillStyle='rgba(255,240,170,'+a+')';star(b.x*size+Math.sin(t+b.y*9)*4,b.y*size,b.r*1.6,b.r*.5,4,t*.5);ctx.fill()}
+  ctx.save(); ctx.beginPath(); ctx.rect(0,0,size,size); ctx.clip();
+  // hint glow
+  if(hint&&hintT>0){for(const h of hint){ctx.fillStyle='rgba(255,201,77,'+(.45+.2*Math.sin(t*8))+')';ctx.fillRect(h.c*cell+3,h.r*cell+3,cell-6,cell-6)}}
+  if(sel){ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(sel.c*cell,sel.r*cell,cell,cell)}
+  for(const row of grid)for(const T of row){if(!T)continue;const bob=state==='idle'?Math.sin(t*2+T.c*.7+T.r)*cell*.02:0;drawPet(T.t,(T.x+.5)*cell,(T.y+.5)*cell+bob,T.s*(sel&&sel.r===T.r&&sel.c===T.c?1.1+Math.sin(t*10)*.05:1),T.c+T.r)}
+  for(const p of parts){ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.col;heart(p.x*cell,p.y*cell,cell*.07);ctx.fill()}
+  ctx.globalAlpha=1; ctx.restore();
+  if(state!=='menu'&&state!=='over'){ctx.strokeStyle=sel?'#ffffff':'#ffc94d';ctx.lineWidth=3;ctx.setLineDash(sel?[]:[8,5]);ctx.lineDashOffset=-t*20;ctx.strokeRect(cur.c*cell+2.5,cur.r*cell+2.5,cell-5,cell-5);ctx.setLineDash([])}
+}
+
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
+
+/* input */
+const DIRS={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],w:[-1,0],s:[1,0],a:[0,-1],d:[0,1]};
+window.addEventListener('keydown',e=>{
+  if(state==='menu'||state==='over'){if((e.key==='Enter'||e.key===' ')&&document.activeElement!==ovB){e.preventDefault();ovB.click()}return}
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(DIRS[k]){e.preventDefault();const [dr,dc]=DIRS[k];const n={r:cur.r+dr,c:cur.c+dc};if(n.r<0||n.r>=N||n.c<0||n.c>=N)return;
+    if(sel){trySwap(sel,n);cur=n;sel=null}else{cur=n;beep(700,.03,'sine',.02)}return}
+  if(k===' '||k==='Enter'){e.preventDefault();if(state!=='idle')return;sel=sel?null:{...cur};beep(sel?600:400,.05);return}
+  if(k==='Escape'){sel=null;return}
+  if(k==='h'){doHint();return}
+  if(k==='r'){doReset()}
+});
+function doHint(){if(state!=='idle')return;hint=findMove();hintT=2;if(hint)cur={...hint[0]};beep(800,.06,'sine',.04)}
+function doReset(){if(state==='menu'||state==='over')return;startLevel(level)}
+$('hintB').addEventListener('click',()=>{doHint();cv.focus({preventScroll:true})});
+$('resetB').addEventListener('click',()=>{doReset();cv.focus({preventScroll:true})});
+let drag=null;
+function cellAt(e){const r=cv.getBoundingClientRect();return {c:Math.floor((e.clientX-r.left)/r.width*N),r:Math.floor((e.clientY-r.top)/r.height*N)}}
+cv.addEventListener('pointerdown',e=>{if(state!=='idle')return;const p=cellAt(e);if(p.r<0||p.r>=N||p.c<0||p.c>=N)return;cur=p;
+  if(sel&&adjacent(sel,p)){trySwap(sel,p);return}
+  sel=(sel&&sel.r===p.r&&sel.c===p.c)?null:p;drag={...p,x:e.clientX,y:e.clientY};});
+cv.addEventListener('pointermove',e=>{if(!drag||state!=='idle')return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.max(Math.abs(dx),Math.abs(dy))<cell*.45)return;
+  const o={r:drag.r,c:drag.c},n=Math.abs(dx)>Math.abs(dy)?{r:o.r,c:o.c+Math.sign(dx)}:{r:o.r+Math.sign(dy),c:o.c};drag=null;if(n.r>=0&&n.r<N&&n.c>=0&&n.c<N){trySwap(o,n);cur=n}});
+window.addEventListener('pointerup',()=>drag=null);
+
+makeBoard(); hud(); requestAnimationFrame(loop);
+window.__game={get state(){return state},get score(){return score},get moves(){return moves},findMove,trySwap,startLevel,LEVELS,get hint(){return hint}};
+}
+</script>
+</body>
+</html>
