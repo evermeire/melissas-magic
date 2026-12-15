@@ -35,9 +35,11 @@ main{width:100%;max-width:980px;padding:8px 16px 24px;display:grid;grid-template
 .tools button:disabled{opacity:.5;cursor:default}
 .basket{position:relative;border-radius:22px;padding:12px;background:linear-gradient(160deg,#8a4fc4,#4a2378);box-shadow:inset 0 0 0 3px #c58cff,0 18px 40px rgba(0,0,0,.45)}
 canvas{display:block;width:100%;aspect-ratio:1;border-radius:14px;background:#3a1d5e;touch-action:none;outline:none}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;background:none;pointer-events:none;z-index:50;display:none}
 canvas:focus-visible{box-shadow:0 0 0 3px var(--accent)}
 .overlay{position:absolute;inset:12px;border-radius:14px;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(28,10,48,.84);backdrop-filter:blur(3px)}
 .overlay.show{display:flex}
+.overlay{z-index:60}
 .overlay h2{margin:0 0 6px;font-size:clamp(30px,5vw,44px);line-height:1.05;color:var(--accent)}
 .overlay p{margin:0 0 16px;max-width:34ch;color:var(--ink)}
 button{font:inherit;font-weight:700;font-size:18px;min-height:44px;padding:6px 22px;border:0;border-radius:999px;background:var(--accent);color:#4a2000;cursor:pointer;box-shadow:0 4px 0 #c08a16}
@@ -159,6 +161,7 @@ footer p{margin:0 0 14px}
   </div>
   <a class="qr" href="https://evermeire.github.io/melissas-magic/"><svg role="img" aria-label="QR code that opens Melissa's Magic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><title>QR code linking to the Melissa's Magic game</title><path fill="#fff" d="M0 0h37v37h-37z"/><path stroke="#2a1446" d="M2 2.5h7m1 0h1m2 0h1m1 0h2m2 0h4m2 0h1m2 0h7m-33 1h1m5 0h1m2 0h1m1 0h7m3 0h2m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h1m4 0h2m1 0h3m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h1m3 0h1m5 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h2m3 0h2m2 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-23 1h1m1 0h1m2 0h1m2 0h1m2 0h4m-24 1h7m5 0h1m1 0h3m2 0h1m1 0h1m1 0h1m2 0h2m3 0h1m-30 1h1m3 0h4m4 0h1m3 0h2m2 0h1m2 0h2m1 0h2m1 0h1m-28 1h2m2 0h3m2 0h2m2 0h1m1 0h3m1 0h3m1 0h1m1 0h2m-31 1h4m3 0h1m1 0h1m2 0h1m2 0h1m4 0h4m3 0h3m1 0h1m-33 1h1m2 0h4m2 0h5m1 0h1m2 0h2m2 0h1m2 0h1m1 0h3m1 0h2m-33 1h2m1 0h2m4 0h1m2 0h1m1 0h1m8 0h1m2 0h1m4 0h2m-33 1h1m3 0h1m1 0h3m7 0h1m3 0h2m3 0h2m2 0h3m-32 1h6m1 0h1m4 0h5m1 0h5m1 0h3m2 0h2m-31 1h7m1 0h3m2 0h5m1 0h1m2 0h1m2 0h1m1 0h2m3 0h1m-33 1h1m3 0h2m1 0h1m2 0h2m1 0h3m3 0h5m2 0h2m1 0h2m1 0h1m-33 1h1m1 0h5m2 0h1m1 0h1m1 0h1m1 0h3m2 0h2m4 0h3m1 0h1m-30 1h1m5 0h1m2 0h3m1 0h1m1 0h7m2 0h1m1 0h4m1 0h1m-32 1h1m2 0h1m1 0h5m2 0h1m4 0h1m3 0h1m1 0h2m1 0h3m-30 1h2m1 0h1m3 0h4m2 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m-33 1h1m2 0h2m1 0h1m6 0h3m4 0h1m4 0h1m3 0h1m1 0h1m-32 1h1m1 0h2m5 0h4m1 0h1m1 0h2m1 0h1m1 0h1m1 0h3m2 0h1m1 0h3m-33 1h1m1 0h1m1 0h1m1 0h1m5 0h6m4 0h1m1 0h5m3 0h1m-25 1h5m2 0h1m1 0h5m2 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m1 0h1m3 0h1m3 0h3m3 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h2m2 0h4m1 0h8m3 0h4m-32 1h1m1 0h3m1 0h1m1 0h1m3 0h3m2 0h3m2 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h1m7 0h1m1 0h4m3 0h1m2 0h2m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h2m4 0h8m1 0h1m-30 1h1m5 0h1m1 0h1m1 0h1m1 0h1m4 0h2m2 0h3m4 0h3m-31 1h7m3 0h1m1 0h1m5 0h2m3 0h5m3 0h1"/></svg><span>Scan to play on your phone</span></a>
 </footer>
+<canvas id="fx" aria-hidden="true"></canvas>
 <script>
 {
 const N=8, TYPES=6;
@@ -257,7 +260,8 @@ function afterTurn(){
   const L=LEVELS[level];
   if(score>=L.target){
     state='over'; beep(660,.15);setTimeout(()=>beep(880,.2),150);
-    if(level===LEVELS.length-1) show('Pure magic, Melissa!','Luca, Finn and Tito are so proud of you. You won all three rounds with a final score of '+score.toLocaleString()+'. Love you!','Play again',()=>startLevel(0));
+    if(level===LEVELS.length-1){celebrate();setTimeout(()=>{beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.3),300)},250)}
+    if(level===LEVELS.length-1) setTimeout(()=>show('Pure magic, Melissa!','Luca, Finn and Tito are so proud of you. You won all three rounds with a final score of '+score.toLocaleString()+'. Love you!','Play again',()=>startLevel(0)),3800);
     else show('Round '+(level+1)+' won!','Score '+score.toLocaleString()+' with '+moves+' moves left. Next up, '+LEVELS[level+1].host+' hosts round '+(level+2)+' and wants even more magic.','Next round',()=>startLevel(level+1));
     return;
   }
@@ -276,7 +280,7 @@ function afterTurn(){
 
 let ovAction=null;
 function show(title,text,btn,fn){ovT.textContent=title;ovP.textContent=text;ovB.textContent=btn;ovAction=fn;ov.classList.add('show');setTimeout(()=>ovB.focus(),50)}
-ovB.onclick=()=>{const f=ovAction||(()=>startLevel(0));ovAction=null;f()};
+ovB.onclick=()=>{stopCelebrate();const f=ovAction||(()=>startLevel(0));ovAction=null;f()};
 
 function update(dt){
   t+=dt;
@@ -446,7 +450,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);dr
 const DIRS={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],w:[-1,0],s:[1,0],a:[0,-1],d:[0,1]};
 window.addEventListener('keydown',e=>{
   if(rules.open)return;
-  if(state==='menu'||state==='over'){if((e.key==='Enter'||e.key===' ')&&document.activeElement!==ovB){e.preventDefault();ovB.click()}return}
+  if(state==='menu'||state==='over'){if((e.key==='Enter'||e.key===' ')&&ov.classList.contains('show')&&document.activeElement!==ovB){e.preventDefault();ovB.click()}return}
   const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(DIRS[k]){e.preventDefault();const [dr,dc]=DIRS[k];const n={r:cur.r+dr,c:cur.c+dc};if(n.r<0||n.r>=N||n.c<0||n.c>=N)return;
     if(sel){trySwap(sel,n);cur=n;sel=null}else{cur=n;beep(700,.03,'sine',.02)}return}
@@ -477,13 +481,62 @@ cv.addEventListener('pointermove',e=>{if(!drag||state!=='idle')return;const dx=e
   const o={r:drag.r,c:drag.c},n=Math.abs(dx)>Math.abs(dy)?{r:o.r,c:o.c+Math.sign(dx)}:{r:o.r+Math.sign(dy),c:o.c};drag=null;if(n.r>=0&&n.r<N&&n.c>=0&&n.c<N){trySwap(o,n);cur=n}});
 window.addEventListener('pointerup',()=>drag=null);
 
+/* celebration fireworks */
+const fx=document.getElementById('fx'), fctx=fx.getContext('2d');
+let sprites=null, rockets=[], bits=[], fxOn=false, fxT=0, fxNext=0, fxLast=0, fxW=0, fxH=0;
+function makeSprites(){
+  const d=Math.min(2,window.devicePixelRatio||1), S=72, out=[];
+  const main=ctx, mc=cell;
+  for(let i=0;i<TYPES;i++){const c=document.createElement('canvas');c.width=c.height=S*d;ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);const g=ctx.createRadialGradient(S/2,S/2,S*.2,S/2,S/2,S*.5);g.addColorStop(0,'rgba(255,246,200,.9)');g.addColorStop(.6,'rgba(255,220,120,.45)');g.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=g;ctx.fillRect(0,0,S,S);cell=S*.8;drawPet(i,S/2,S/2+1,1,5);out.push(c)}
+  ctx=main; cell=mc; return out;
+}
+function fxResize(){const d=Math.min(2,window.devicePixelRatio||1);fxW=innerWidth;fxH=innerHeight;fx.width=fxW*d;fx.height=fxH*d;fctx.setTransform(d,0,0,d,0,0)}
+function launch(){
+  const x=fxW*(.15+Math.random()*.7);
+  rockets.push({x,y:fxH+10,vx:(Math.random()-.5)*60,vy:-(fxH*.95+Math.random()*fxH*.35),ty:fxH*(.18+Math.random()*.3),col:COLORS[rnd(TYPES)],trail:[]});
+}
+function burst(x,y){
+  const n=14+rnd(6), base=Math.min(fxW,fxH)*(.32+Math.random()*.12), center=rnd(TYPES), sz=Math.max(34,Math.min(fxW,fxH)*.085);
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.2, sp=base*(.75+Math.random()*.5);
+    bits.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,rot:Math.random()*6,vr:(Math.random()-.5)*6,l:0,life:1.8+Math.random()*.7,
+      img:i%3===0?center:rnd(TYPES),sz:sz*(.75+Math.random()*.5)})}
+  for(let i=0;i<26;i++){const a=Math.random()*Math.PI*2, sp=base*(.3+Math.random()*.9);
+    bits.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:0,life:1+Math.random()*.8,spark:true,col:Math.random()<.5?'#ffc94d':COLORS[rnd(TYPES)],sz:3+Math.random()*4})}
+  beep(300+Math.random()*500,.18,'triangle',.04);
+}
+function celebrate(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  sprites=sprites||makeSprites(); fxResize(); rockets=[]; bits=[]; fxT=0; fxNext=0; fx.style.display='block';
+  if(!fxOn){fxOn=true;fxLast=performance.now();requestAnimationFrame(fxLoop)}
+}
+function stopCelebrate(){fxOn=false;rockets=[];bits=[];fx.style.display='none'}
+function fxLoop(now){
+  if(!fxOn)return;
+  const dt=Math.min(.05,(now-fxLast)/1000); fxLast=now; fxT+=dt;
+  if(fxT<9&&fxT>=fxNext){launch();if(Math.random()<.35)launch();fxNext=fxT+.45+Math.random()*.45}
+  const g=fxH*.55;
+  for(const r of rockets){r.trail.push({x:r.x,y:r.y});if(r.trail.length>10)r.trail.shift();r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=g*.35*dt;if(r.y<=r.ty||r.vy>=0){r.done=true;burst(r.x,r.y)}}
+  rockets=rockets.filter(r=>!r.done);
+  for(const b of bits){b.l+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=1-1.6*dt;b.vy=b.vy*(1-1.6*dt)+g*dt*(b.spark?.6:.45);if(b.vr)b.rot+=b.vr*dt}
+  bits=bits.filter(b=>b.l<b.life);
+  fctx.clearRect(0,0,fxW,fxH);
+  for(const r of rockets){r.trail.forEach((p,i)=>{fctx.globalAlpha=i/r.trail.length;fctx.fillStyle='#fff2b0';fctx.beginPath();fctx.arc(p.x,p.y,2+i*.25,0,7);fctx.fill()});fctx.globalAlpha=1;fctx.fillStyle=r.col;fctx.beginPath();fctx.arc(r.x,r.y,4.5,0,7);fctx.fill()}
+  for(const b of bits){const k=b.l/b.life, a=k<.75?1:1-(k-.75)/.25;fctx.globalAlpha=Math.max(0,a);
+    if(b.spark){fctx.fillStyle=b.col;fctx.beginPath();fctx.arc(b.x,b.y,b.sz*(1-k*.6),0,7);fctx.fill();continue}
+    const s=b.sz*(k<.12?k/.12:1);fctx.save();fctx.translate(b.x,b.y);fctx.rotate(Math.sin(b.rot)*.5);fctx.drawImage(sprites[b.img],-s/2,-s/2,s,s);fctx.restore()}
+  fctx.globalAlpha=1;
+  if(fxT>9&&!rockets.length&&!bits.length){stopCelebrate();return}
+  requestAnimationFrame(fxLoop);
+}
+addEventListener('resize',()=>{if(fxOn)fxResize()});
+
 makeBoard(); hud(); requestAnimationFrame(loop);
 {const main=ctx,mc=cell,d=window.devicePixelRatio||1;
  NAMES.forEach((n,i)=>{const li=document.createElement('li'),c=document.createElement('canvas');c.width=c.height=44*d;c.setAttribute('aria-hidden','true');
   ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);cell=44;drawPet(i,22,23,1,5);
   const sp=document.createElement('span');sp.textContent=n;li.append(c,sp);$('crew').append(li)});
  ctx=main;cell=mc}
-window.__game={get state(){return state},get score(){return score},get moves(){return moves},findMove,trySwap,startLevel,LEVELS,get hint(){return hint}};
+window.__game={celebrate,get state(){return state},get score(){return score},get moves(){return moves},findMove,trySwap,startLevel,LEVELS,get hint(){return hint}};
 }
 </script>
 </body>
