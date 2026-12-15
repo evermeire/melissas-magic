@@ -48,6 +48,7 @@ aside{display:grid;gap:12px}
 .big{font-size:34px;font-weight:800;line-height:1.1}
 .bar{height:14px;border-radius:99px;background:#1d0c33;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--accent));transition:width .3s}
+.scorecard{margin-bottom:12px}
 .row{display:flex;justify-content:space-between;gap:10px}
 .keys{font-size:14px;color:var(--muted);margin:0;padding-left:18px}
 .keys b{color:var(--ink)}
@@ -88,6 +89,10 @@ footer p{margin:0 0 14px}
 </dialog>
 <main>
   <div>
+  <div class="card scorecard">
+    <div class="row"><div><div class="label">Score</div><div class="big" id="sc">0</div></div><div style="text-align:right"><div class="label">Target</div><div class="big" id="tg">0</div></div></div>
+    <div class="bar"><i id="pb"></i></div>
+  </div>
   <div class="basket">
     <canvas id="cv" tabindex="0" aria-label="Game board. Use arrow keys to move, Space to pick up a pet, then an arrow to swap."></canvas>
     <div class="combo" id="combo"></div>
@@ -105,10 +110,6 @@ footer p{margin:0 0 14px}
   <aside>
     <div class="card"><div class="label">Round</div><div class="big" id="lvl">1 of 3</div><div class="host" id="host">Hosted by Luca</div></div>
     <div class="card"><div class="label">Moves left</div><div class="big" id="mv">0</div></div>
-    <div class="card wide">
-      <div class="row"><div><div class="label">Score</div><div class="big" id="sc">0</div></div><div style="text-align:right"><div class="label">Target</div><div class="big" id="tg">0</div></div></div>
-      <div class="bar"><i id="pb"></i></div>
-    </div>
     <div class="card wide">
       <div class="label">Controls</div>
       <ul class="keys">
