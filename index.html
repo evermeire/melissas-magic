@@ -121,7 +121,9 @@ footer p{margin:0 0 14px}
   <h3>L and T shapes</h3>
   <p>A match that makes an L or T counts its row and its column as two separate matches, and both score.</p>
   <h3>Winning a round</h3>
-  <p>Reach the target score before your moves run out. Swaps that don't make a match are free and don't use a move.</p>
+  <p>Reach the target score before your moves run out.</p>
+  <h3>Wrong moves</h3>
+  <p>A swap that doesn't make a match snaps back and costs 5 points, but it doesn't use up a move. Your score never drops below 0.</p>
   <button class="close" id="rulesX" type="button">Got it</button>
 </dialog>
 <main>
@@ -398,7 +400,7 @@ function update(dt){
   for(const p of pops)p.l+=dt; pops=pops.filter(p=>p.l<1.3);
   if(state==='swap'&&settled()){
     if(findMatches().cells.length){moves--;hud();combo=0;resolve()}
-    else{swapCells(pending.a,pending.b);sfx('invalid');state='swapback'}
+    else{swapCells(pending.a,pending.b);sfx('invalid');{const lost=Math.min(5,score);score-=lost;hud();pops.push({x:(pending.a.c+pending.b.c)/2+.5,y:(pending.a.r+pending.b.r)/2+.5,v:-5,combo:1,col:'#ff6f8e',big:false,neg:true,l:0})}state='swapback'}
   } else if(state==='swapback'&&settled()){state='idle'}
   else if(state==='clear'){clearT+=dt;if(clearT>.22)collapse()}
   else if(state==='fall'&&settled()){if(pending==='resolve')resolve();else{state='idle';afterTurn()}}
@@ -511,14 +513,14 @@ function drawPop(p){
   const a=k>.85?Math.max(0,1-(k-.85)/.45):1;
   const fs=cell*(p.big?.5:.4)*pop*(1+Math.min(p.combo-1,3)*.12);
   const x=Math.min(size-fs*1.6,Math.max(fs*1.6,p.x*cell)), y=Math.max(fs*.9,(p.y-k*.9)*cell);
-  const txt='+'+p.v+(p.combo>1?' \u00d7'+p.combo:'');
+  const txt=p.neg?'\u22125':'+'+p.v+(p.combo>1?' \u00d7'+p.combo:'');
   ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(Math.sin(k*9)*.06);
   ctx.font='800 '+fs+'px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   const w=ctx.measureText(txt).width, hw=w/2+fs*.55, hh=fs*.62;
   ctx.fillStyle='rgba(255,255,255,.95)';ctx.strokeStyle=p.combo>1?'#ffc94d':p.col;ctx.lineWidth=Math.max(2,fs*.12);
   ctx.beginPath();ctx.roundRect(-hw,-hh,hw*2,hh*2,hh);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#ff6fae';heart(-hw+fs*.42,0,fs*.22);ctx.fill();
-  ctx.fillStyle='#4a1f6e';ctx.fillText(txt,fs*.14,fs*.04);
+  ctx.fillStyle=p.neg?'#9a8aa8':'#ff6fae';heart(-hw+fs*.42,0,fs*.22);ctx.fill();
+  ctx.fillStyle=p.neg?'#c2185b':'#4a1f6e';ctx.fillText(txt,fs*.14,fs*.04);
   ctx.restore();
 }
 
@@ -638,7 +640,7 @@ makeBoard(); hud(); requestAnimationFrame(loop);
   ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);cell=44;drawPet(i,22,23,1,5);
   const sp=document.createElement('span');sp.textContent=n;li.append(c,sp);$('crew').append(li)});
  ctx=main;cell=mc}
-window.__game={celebrate,get audioNodes(){return {audio,musicBus,sfxBus,musicOn,sfxOn,playing:!!musicTimer}},get state(){return state},get score(){return score},get moves(){return moves},findMove,trySwap,startLevel,LEVELS,get hint(){return hint}};
+window.__game={celebrate,validSwaps(){const o=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=N||c2>=N)continue;swapCells({r,c},{r:r2,c:c2});const ok=findMatches().cells.length>0;swapCells({r,c},{r:r2,c:c2});if(ok)o.push([{r,c},{r:r2,c:c2}])}return o},get audioNodes(){return {audio,musicBus,sfxBus,musicOn,sfxOn,playing:!!musicTimer}},get state(){return state},get score(){return score},get moves(){return moves},findMove,trySwap,startLevel,LEVELS,get hint(){return hint}};
 }
 </script>
 </body>
