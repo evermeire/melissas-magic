@@ -12,10 +12,11 @@
 :root{color-scheme:dark;--bg:#2a1446;--deep:#160a29;--ink:#fff4fb;--muted:#d4b8e8;--accent:#ffc94d;--pink:#ff6fae}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,#5b2a86 0%,var(--bg) 45%,var(--deep) 100%);color:var(--ink);font:16px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center}
-header{position:relative;width:100%;max-width:980px;padding:18px 72px 6px 16px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header{width:100%;max-width:980px;padding:18px 16px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800;color:var(--accent);text-shadow:0 3px 0 #b5306f,0 6px 18px rgba(0,0,0,.4)}
 header p{margin:0;color:var(--muted)}
-.help{position:absolute;top:18px;right:16px;width:48px;height:48px;min-height:48px;padding:0;font-size:26px;font-weight:800;line-height:1;background:#6b3aa0;color:var(--ink);box-shadow:0 4px 0 #3d1d63}
+.ctl{align-items:center}
+.help{flex:none;width:44px;height:44px;min-height:44px;padding:0;font-size:26px;font-weight:800;line-height:1;background:#6b3aa0;color:var(--ink);box-shadow:0 4px 0 #3d1d63}
 .help:active{box-shadow:0 2px 0 #3d1d63}
 dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:0;border-radius:20px;padding:20px 22px 22px;background:#2a1446;color:var(--ink);box-shadow:inset 0 0 0 3px #c58cff,0 20px 60px rgba(0,0,0,.6)}
 dialog::backdrop{background:rgba(10,4,20,.7);backdrop-filter:blur(2px)}
@@ -67,7 +68,6 @@ footer p{margin:0 0 14px}
 </head>
 <body>
 <header>
-  <button class="help" id="helpB" type="button" aria-label="How scoring works" aria-haspopup="dialog">?</button>
   <h1>Melissa's Magic</h1>
   <p>Line up Luca, Finn, Tito and their toys to cast a little magic. Win all three rounds before your moves run out.</p>
 </header>
@@ -111,7 +111,7 @@ footer p{margin:0 0 14px}
     <div class="card"><div class="label">Round</div><div class="big" id="lvl">1 of 3</div><div class="host" id="host">Hosted by Luca</div></div>
     <div class="card"><div class="label">Moves left</div><div class="big" id="mv">0</div></div>
     <div class="card wide">
-      <div class="label">Controls</div>
+      <div class="row ctl"><div class="label">Controls</div><button class="help" id="helpB" type="button" aria-label="How scoring works" aria-haspopup="dialog">?</button></div>
       <ul class="keys">
         <li><b>Arrow keys</b> move the cursor</li>
         <li><b>Space</b> or <b>Enter</b> picks up a pet, then an <b>arrow</b> swaps it</li>
