@@ -110,6 +110,10 @@ aside{display:grid;gap:12px}
 footer{padding:4px 16px 24px;color:var(--muted);font-size:15px;text-align:center}
 footer b{color:var(--pink)}
 footer p{margin:0 0 14px}
+.picks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px}
+.diffs{display:flex;gap:6px;margin:0 0 16px;background:rgba(0,0,0,.25);padding:5px;border-radius:999px}
+.diffs button{min-height:40px;padding:4px 16px;font-size:16px;background:transparent;color:var(--ink);box-shadow:none}
+.diffs button[aria-pressed="true"]{background:var(--accent);color:#3a1450;box-shadow:0 3px 0 #c08a16}
 .musicpick{display:inline-flex;align-items:center;gap:10px;margin:0 0 16px;color:var(--ink);font-weight:700;font-size:17px}
 .musicpick select{font:inherit;font-size:17px;font-weight:700;min-height:44px;padding:6px 38px 6px 14px;border-radius:999px;border:0;background:#6b3aa0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffc94d' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/12px 8px;color:var(--ink);box-shadow:0 4px 0 #3d1d63;-webkit-appearance:none;appearance:none;cursor:pointer}
 .musicpick select:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -148,7 +152,14 @@ footer p{margin:0 0 14px}
   <h3>Winning a round</h3>
   <p>Reach the target score before your moves run out.</p>
   <h3>Wrong moves</h3>
-  <p>A swap that doesn't make a match snaps back and costs 5 points, but it doesn't use up a move. Your score never drops below 0.</p>
+  <p>A swap that doesn't make a match snaps back and costs points (5, 10 or 20 depending on difficulty), but it doesn't use up a move. Your score never drops below 0.</p>
+  <h3>Difficulty</h3>
+  <table>
+    <tr><td>Easy</td><td>200 / 450 / 700, &minus;5</td></tr>
+    <tr><td>Medium</td><td>300 / 650 / 1,000, &minus;10</td></tr>
+    <tr><td>Hard</td><td>400 / 850 / 1,300, &minus;20</td></tr>
+  </table>
+  <p>Targets for rounds 1, 2 and 3, and the wrong-move penalty. Every level gives 5, 10 and 15 moves. You're playing on <b id="diffNow">Medium</b>.</p>
   <button class="close" id="rulesX" type="button">Got it</button>
 </dialog>
 <main>
@@ -169,6 +180,9 @@ footer p{margin:0 0 14px}
     <div class="overlay show" id="ov">
       <h2 id="ovT">Melissa's Magic</h2>
       <p id="ovP">Made with love for Melissa. Luca, Finn and Tito are each hosting a round. Swap neighbouring pets to make rows of three or more, chain matches for bonus points, and reach each target before your moves run out.</p>
+      <div class="diffs" id="diffRow" role="group" aria-label="Difficulty">
+        <button type="button" data-d="easy">Easy</button><button type="button" data-d="medium">Medium</button><button type="button" data-d="hard">Hard</button>
+      </div>
       <button id="ovB">Let's play</button>
     </div>
   </div>
@@ -194,9 +208,14 @@ footer p{margin:0 0 14px}
   </aside>
 </main>
 <footer>
+  <div class="picks">
+  <label class="musicpick" for="diffSel"><span>⭐ Difficulty</span>
+    <select id="diffSel"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
+  </label>
   <label class="musicpick" for="catSel"><span>🎵 Music</span>
     <select id="catSel"></select>
   </label>
+  </div>
   <p>Made with <b>&hearts;</b> for Melissa, from Eric</p>
   <div class="share">
     <a class="sharebtn" id="smsA" href="sms:?body=">💬 Text a friend</a>
@@ -209,6 +228,10 @@ footer p{margin:0 0 14px}
 {
 const N=8, TYPES=6;
 const LEVELS=[{target:200,moves:5,host:'Luca'},{target:450,moves:10,host:'Finn'},{target:700,moves:15,host:'Tito'}];
+const DIFFS={easy:{label:'Easy',targets:[200,450,700],penalty:5},medium:{label:'Medium',targets:[300,650,1000],penalty:10},hard:{label:'Hard',targets:[400,850,1300],penalty:20}};
+let diff=(()=>{try{const v=localStorage.getItem('mm-diff');return DIFFS[v]?v:'medium'}catch(e){return 'medium'}})();
+function applyDiff(){DIFFS[diff].targets.forEach((t,i)=>LEVELS[i].target=t)}
+applyDiff();
 const NAMES=['Luca','Finn','Tito','Yarn ball','Paw prints','Treats'];
 const CHEERS=['Purrfect!','Tito approves!','Luca is impressed!','Finn is purring!','Magic, Melissa!'];
 const COLORS=['#d9c3a5','#f7eedc','#e8a640','#7d8cff','#ff6fae','#4fd8c8'];
@@ -257,7 +280,7 @@ function startLevel(i){
 function hud(){
   const L=LEVELS[level];
   $('lvl').textContent=(level+1)+' of '+LEVELS.length;
-  $('host').textContent='Hosted by '+L.host+(song?' \u00b7 \u266a '+song.name:'');
+  $('host').textContent='Hosted by '+L.host+' \u00b7 '+DIFFS[diff].label+(song?' \u00b7 \u266a '+song.name:'');
   $('sc').textContent=score.toLocaleString();
   $('tg').textContent=L.target.toLocaleString();
   $('mv').textContent=moves;
@@ -572,13 +595,18 @@ $('sfxB').addEventListener('click',()=>{sfxOn=!sfxOn;store.set('mm-sfx',sfxOn);p
   if(audio)sfxBus.gain.value=sfxOn?1:0;if(sfxOn)sfx('pick')});
 paintToggles();
 let gameStarted=false;
+function setDiff(d,fromUser){if(!DIFFS[d])return;diff=d;try{localStorage.setItem('mm-diff',d)}catch(e){}applyDiff();
+  $('diffSel').value=d;$('diffNow').textContent=DIFFS[d].label;for(const b of $('diffRow').children)b.setAttribute('aria-pressed',b.dataset.d===d);
+  if(fromUser&&!['menu','over'].includes(state))startLevel(level);else hud();}
+$('diffSel').addEventListener('change',e=>setDiff(e.target.value,true));
+for(const b of $('diffRow').children)b.addEventListener('click',()=>{setDiff(b.dataset.d,true);sfx('pick')});
 {const sel=$('catSel');for(const [k,v] of Object.entries(CATS)){const o=document.createElement('option');o.value=k;const c=k==='all'?SONGS.length:SONGS.filter(x=>x.cat===k).length;o.textContent=v+' \u00b7 '+c;sel.append(o)}
  sel.value=musicCat;
  sel.addEventListener('change',()=>{musicCat=sel.value;try{localStorage.setItem('mm-cat',musicCat)}catch(e){}
    songIdx=-1;pickSong();if(musicTimer){stopMusic();startMusic()}else if(musicOn&&gameStarted)startMusic();hud()})}
 
 let ovAction=null;
-function show(title,text,btn,fn){ovT.textContent=title;ovP.textContent=text;ovB.textContent=btn;ovAction=fn;ov.classList.add('show');setTimeout(()=>ovB.focus(),50)}
+function show(title,text,btn,fn){ovT.textContent=title;ovP.textContent=text;ovB.textContent=btn;$('diffRow').hidden=btn!=='Play again';ovAction=fn;ov.classList.add('show');setTimeout(()=>ovB.focus(),50)}
 ovB.onclick=()=>{stopCelebrate();gameStarted=true;const f=ovAction||(()=>startLevel(0));ovAction=null;f();startMusic()};
 
 function update(dt){
@@ -595,7 +623,7 @@ function update(dt){
   for(const p of pops)p.l+=dt; pops=pops.filter(p=>p.l<1.3);
   if(state==='swap'&&settled()){
     if(findMatches().cells.length){moves--;hud();combo=0;resolve()}
-    else{swapCells(pending.a,pending.b);sfx('invalid');{const lost=Math.min(5,score);score-=lost;hud();pops.push({x:(pending.a.c+pending.b.c)/2+.5,y:(pending.a.r+pending.b.r)/2+.5,v:-5,combo:1,col:'#ff6f8e',big:false,neg:true,l:0})}state='swapback'}
+    else{swapCells(pending.a,pending.b);sfx('invalid');{const pen=DIFFS[diff].penalty,lost=Math.min(pen,score);score-=lost;hud();pops.push({x:(pending.a.c+pending.b.c)/2+.5,y:(pending.a.r+pending.b.r)/2+.5,v:-pen,combo:1,col:'#ff6f8e',big:false,neg:true,l:0})}state='swapback'}
   } else if(state==='swapback'&&settled()){state='idle'}
   else if(state==='clear'){clearT+=dt;if(clearT>.22)collapse()}
   else if(state==='fall'&&settled()){if(pending==='resolve')resolve();else{state='idle';afterTurn()}}
@@ -708,7 +736,7 @@ function drawPop(p){
   const a=k>.85?Math.max(0,1-(k-.85)/.45):1;
   const fs=cell*(p.big?.5:.4)*pop*(1+Math.min(p.combo-1,3)*.12);
   const x=Math.min(size-fs*1.6,Math.max(fs*1.6,p.x*cell)), y=Math.max(fs*.9,(p.y-k*.9)*cell);
-  const txt=p.neg?'\u22125':'+'+p.v+(p.combo>1?' \u00d7'+p.combo:'');
+  const txt=p.neg?'\u2212'+(-p.v):'+'+p.v+(p.combo>1?' \u00d7'+p.combo:'');
   ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(Math.sin(k*9)*.06);
   ctx.font='800 '+fs+'px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   const w=ctx.measureText(txt).width, hw=w/2+fs*.55, hh=fs*.62;
@@ -749,7 +777,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);dr
 const DIRS={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],w:[-1,0],s:[1,0],a:[0,-1],d:[0,1]};
 window.addEventListener('keydown',e=>{
   if(rules.open)return;
-  if(state==='menu'||state==='over'){if((e.key==='Enter'||e.key===' ')&&ov.classList.contains('show')&&document.activeElement!==ovB){e.preventDefault();ovB.click()}return}
+  if(state==='menu'||state==='over'){if((e.key==='Enter'||e.key===' ')&&ov.classList.contains('show')&&document.activeElement.tagName!=='BUTTON'&&document.activeElement.tagName!=='SELECT'){e.preventDefault();ovB.click()}return}
   const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(DIRS[k]){e.preventDefault();const [dr,dc]=DIRS[k];const n={r:cur.r+dr,c:cur.c+dc};if(n.r<0||n.r>=N||n.c<0||n.c>=N)return;
     if(sel){trySwap(sel,n);cur=n;sel=null}else{cur=n;sfx('move')}return}
@@ -829,7 +857,7 @@ function fxLoop(now){
 }
 addEventListener('resize',()=>{if(fxOn)fxResize()});
 
-makeBoard(); hud(); requestAnimationFrame(loop);
+makeBoard(); setDiff(diff,false); hud(); requestAnimationFrame(loop);
 {const main=ctx,mc=cell,d=window.devicePixelRatio||1;
  NAMES.forEach((n,i)=>{const li=document.createElement('li'),c=document.createElement('canvas');c.width=c.height=44*d;c.setAttribute('aria-hidden','true');
   ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);cell=44;drawPet(i,22,23,1,5);
