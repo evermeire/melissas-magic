@@ -238,7 +238,7 @@ const COLORS=['#d9c3a5','#f7eedc','#e8a640','#7d8cff','#ff6fae','#4fd8c8'];
 const cv=document.getElementById('cv'); let ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const ov=$('ov'), ovT=$('ovT'), ovP=$('ovP'), ovB=$('ovB'), comboEl=$('combo');
-let pops=[], grid=[], level=0, score=0, moves=0, state='menu', cur={r:3,c:3}, sel=null, combo=0, hint=null, hintT=0, pending=null, clearT=0, t=0, size=0, cell=0, sparkles=[], parts=[];
+let curIdle=0, lastCurKey='', pops=[], grid=[], level=0, score=0, moves=0, state='menu', cur={r:3,c:3}, sel=null, combo=0, hint=null, hintT=0, pending=null, clearT=0, t=0, size=0, cell=0, sparkles=[], parts=[];
 let audio=null;
 
 
@@ -610,7 +610,7 @@ function show(title,text,btn,fn){ovT.textContent=title;ovP.textContent=text;ovB.
 ovB.onclick=()=>{stopCelebrate();gameStarted=true;const f=ovAction||(()=>startLevel(0));ovAction=null;f();startMusic()};
 
 function update(dt){
-  t+=dt;
+  t+=dt; curIdle+=dt;
   const sp=Math.min(1,dt*14), fall=dt*12;
   for(const row of grid)for(const T of row){if(!T)continue;
     T.x+=(T.c-T.x)*sp; if(Math.abs(T.c-T.x)<.01)T.x=T.c;
@@ -767,7 +767,9 @@ function draw(){
   ctx.globalAlpha=1;
   for(const p of pops)drawPop(p);
   ctx.globalAlpha=1; ctx.restore();
-  if(state!=='menu'&&state!=='over'){ctx.strokeStyle=sel?'#ffffff':'#ffc94d';ctx.lineWidth=3;ctx.setLineDash(sel?[]:[8,5]);ctx.lineDashOffset=-t*20;ctx.strokeRect(cur.c*cell+2.5,cur.r*cell+2.5,cell-5,cell-5);ctx.setLineDash([])}
+  {const key=cur.r+','+cur.c+','+(sel?1:0);if(key!==lastCurKey){lastCurKey=key;curIdle=0}}
+  const curA=sel?1:curIdle<2.5?1:Math.max(0,1-(curIdle-2.5)/.6);
+  if(state!=='menu'&&state!=='over'&&curA>0){ctx.globalAlpha=curA;ctx.strokeStyle=sel?'#ffffff':'#ffc94d';ctx.lineWidth=3;ctx.setLineDash(sel?[]:[8,5]);ctx.lineDashOffset=-t*20;ctx.strokeRect(cur.c*cell+2.5,cur.r*cell+2.5,cell-5,cell-5);ctx.setLineDash([]);ctx.globalAlpha=1}
 }
 
 let last=performance.now();
@@ -776,6 +778,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);dr
 /* input */
 const DIRS={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],w:[-1,0],s:[1,0],a:[0,-1],d:[0,1]};
 window.addEventListener('keydown',e=>{
+  curIdle=0;
   if(rules.open)return;
   if(state==='menu'||state==='over'){if((e.key==='Enter'||e.key===' ')&&ov.classList.contains('show')&&document.activeElement.tagName!=='BUTTON'&&document.activeElement.tagName!=='SELECT'){e.preventDefault();ovB.click()}return}
   const k=e.key.length===1?e.key.toLowerCase():e.key;
@@ -801,7 +804,7 @@ $('hintB').addEventListener('click',()=>{doHint();cv.focus({preventScroll:true})
 $('resetB').addEventListener('click',()=>{doReset();cv.focus({preventScroll:true})});
 let drag=null;
 function cellAt(e){const r=cv.getBoundingClientRect();return {c:Math.floor((e.clientX-r.left)/r.width*N),r:Math.floor((e.clientY-r.top)/r.height*N)}}
-cv.addEventListener('pointerdown',e=>{if(state!=='idle')return;const p=cellAt(e);if(p.r<0||p.r>=N||p.c<0||p.c>=N)return;cur=p;
+cv.addEventListener('pointerdown',e=>{curIdle=0;if(state!=='idle')return;const p=cellAt(e);if(p.r<0||p.r>=N||p.c<0||p.c>=N)return;cur=p;
   if(sel&&adjacent(sel,p)){trySwap(sel,p);return}
   sel=(sel&&sel.r===p.r&&sel.c===p.c)?null:p;if(sel)sfx('pick');drag={...p,x:e.clientX,y:e.clientY};});
 cv.addEventListener('pointermove',e=>{if(!drag||state!=='idle')return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.max(Math.abs(dx),Math.abs(dy))<cell*.45)return;
