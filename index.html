@@ -70,6 +70,14 @@ canvas:focus-visible{box-shadow:0 0 0 3px var(--accent)}
 .overlay{z-index:60}
 .overlay h2{margin:0 0 6px;font-size:clamp(30px,5vw,44px);line-height:1.05;color:var(--accent)}
 .overlay p{margin:0 0 16px;max-width:34ch;color:var(--ink)}
+.ovbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ovbtns .alt{background:var(--pink);color:#fff;box-shadow:0 4px 0 #b5306f}
+#scoreDlg img{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 12px}
+.dlgbtns{display:grid;gap:10px}
+.dlgbtns a,.dlgbtns button{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;font:inherit;font-weight:700;font-size:17px;text-decoration:none}
+.dlgbtns a{background:var(--accent);color:#3a1450;box-shadow:0 4px 0 #c08a16}
+.dlgbtns a.pink{background:var(--pink);color:#fff;box-shadow:0 4px 0 #b5306f}
+.dlgbtns button.plain{background:#6b3aa0;color:var(--ink);box-shadow:0 4px 0 #3d1d63}
 button{font:inherit;font-weight:700;font-size:18px;min-height:44px;padding:6px 22px;border:0;border-radius:999px;background:var(--accent);color:#4a2000;cursor:pointer;box-shadow:0 4px 0 #c08a16}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 button:active{transform:translateY(2px);box-shadow:0 2px 0 #c08a16}
@@ -137,6 +145,16 @@ footer p{margin:0 0 14px}
   </div>
   <p>Line up Luca, Finn, Tito and their toys to cast a little magic. Win all three rounds before your moves run out.</p>
 </header>
+<dialog id="scoreDlg" aria-labelledby="scoreT">
+  <h2 id="scoreT">Share your score</h2>
+  <img id="scoreImg" alt="Your Melissa's Magic score card">
+  <div class="dlgbtns">
+    <a id="scoreSave" download="melissas-magic-score.jpg" href="#">⬇️ Save picture</a>
+    <a id="scoreSms" class="pink" href="sms:">💬 Text a friend</a>
+    <button id="scoreCopy" class="plain" type="button">Copy message</button>
+    <button id="scoreX" class="plain" type="button">Close</button>
+  </div>
+</dialog>
 <dialog id="rules" aria-labelledby="rulesT">
   <h2 id="rulesT">How scoring works</h2>
   <p>Every piece you match is worth 10 points, and longer lines earn a bonus.</p>
@@ -183,7 +201,7 @@ footer p{margin:0 0 14px}
       <div class="diffs" id="diffRow" role="group" aria-label="Difficulty">
         <button type="button" data-d="easy">Easy</button><button type="button" data-d="medium">Medium</button><button type="button" data-d="hard">Hard</button>
       </div>
-      <button id="ovB">Let's play</button>
+      <div class="ovbtns"><button id="ovB">Let's play</button><button id="shareScoreB" class="alt" type="button" hidden>📸 Share my score</button></div>
     </div>
   </div>
   <div class="tools">
@@ -271,6 +289,7 @@ function findMove(){
 }
 
 function startLevel(i){
+  if(i===0)roundScores=[];
   level=i; score=0; moves=LEVELS[i].moves; sel=null; hint=null; combo=0;
   makeBoard(); state='fall'; pending='settle'; ov.classList.remove('show'); cv.focus({preventScroll:true});
   pickSong(); if(musicTimer){stopMusic();startMusic()}
@@ -327,8 +346,12 @@ function afterTurn(){
   const L=LEVELS[level];
   if(score>=L.target){
     state='over'; if(level<LEVELS.length-1)sfx('win');
-    if(level===LEVELS.length-1){celebrate();sfx('finale')}
-    if(level===LEVELS.length-1) setTimeout(()=>show('Pure magic, Melissa!','Luca, Finn and Tito are so proud of you. You won all three rounds with a final score of '+score.toLocaleString()+'. Love you!','Play again',()=>startLevel(0)),3800);
+    roundScores[level]=score;
+    if(level===LEVELS.length-1){celebrate();sfx('finale');
+      var total=roundScores.reduce((a,b)=>a+(b||0),0),prevBest=0;try{prevBest=+localStorage.getItem(bestKey())||0}catch(e){}
+      var isBest=total>prevBest;if(isBest)try{localStorage.setItem(bestKey(),total)}catch(e){}
+      prepareShare(total,isBest)}
+    if(level===LEVELS.length-1) setTimeout(()=>{show('Pure magic, Melissa!','Luca, Finn and Tito are so proud of you. You won all three rounds on '+DIFFS[diff].label+' with '+total.toLocaleString()+' points'+(isBest?', a new best':'')+'. Love you!','Play again',()=>startLevel(0));$('shareScoreB').hidden=false},3800);
     else show('Round '+(level+1)+' won!','Score '+score.toLocaleString()+' with '+moves+' moves left. Next up, '+LEVELS[level+1].host+' hosts round '+(level+2)+' and wants even more magic.','Next round',()=>startLevel(level+1));
     return;
   }
@@ -606,7 +629,7 @@ for(const b of $('diffRow').children)b.addEventListener('click',()=>{setDiff(b.d
    songIdx=-1;pickSong();if(musicTimer){stopMusic();startMusic()}else if(musicOn&&gameStarted)startMusic();hud()})}
 
 let ovAction=null;
-function show(title,text,btn,fn){ovT.textContent=title;ovP.textContent=text;ovB.textContent=btn;$('diffRow').hidden=btn!=='Play again';ovAction=fn;ov.classList.add('show');setTimeout(()=>ovB.focus(),50)}
+function show(title,text,btn,fn){$('shareScoreB').hidden=true;ovT.textContent=title;ovP.textContent=text;ovB.textContent=btn;$('diffRow').hidden=btn!=='Play again';ovAction=fn;ov.classList.add('show');setTimeout(()=>ovB.focus(),50)}
 ovB.onclick=()=>{stopCelebrate();gameStarted=true;const f=ovAction||(()=>startLevel(0));ovAction=null;f();startMusic()};
 
 function update(dt){
@@ -779,7 +802,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);dr
 const DIRS={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],w:[-1,0],s:[1,0],a:[0,-1],d:[0,1]};
 window.addEventListener('keydown',e=>{
   curIdle=0;
-  if(rules.open)return;
+  if(rules.open||document.getElementById('scoreDlg').open)return;
   if(state==='menu'||state==='over'){if((e.key==='Enter'||e.key===' ')&&ov.classList.contains('show')&&document.activeElement.tagName!=='BUTTON'&&document.activeElement.tagName!=='SELECT'){e.preventDefault();ovB.click()}return}
   const k=e.key.length===1?e.key.toLowerCase():e.key;
   if(DIRS[k]){e.preventDefault();const [dr,dc]=DIRS[k];const n={r:cur.r+dr,c:cur.c+dc};if(n.r<0||n.r>=N||n.c<0||n.c>=N)return;
@@ -796,6 +819,49 @@ const SHARE_TEXT="🐱🐶✨ Come play Melissa's Magic! It's a cute match-three
 {const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  $('smsA').href='sms:'+(ios?'&':'?')+'body='+encodeURIComponent(SHARE_TEXT+' '+GAME_URL);
  if(navigator.share){const sb=$('shareB');sb.hidden=false;sb.addEventListener('click',()=>navigator.share({title:"Melissa's Magic",text:SHARE_TEXT,url:GAME_URL}).catch(()=>{}))}}
+/* ---------- share your winning score ---------- */
+let roundScores=[], scoreFile=null, scoreURL=null, scoreText='';
+function paintPet(c2d,type,x,y,size){const m=ctx,mc=cell;ctx=c2d;cell=size;try{drawPet(type,x,y,1,5)}finally{ctx=m;cell=mc}}
+function bestKey(){return 'mm-best-'+diff}
+function makeScoreCard(total,isBest){
+  const W=1080,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const g=c.createRadialGradient(W/2,H*.2,0,W/2,H/2,W*.85);g.addColorStop(0,'#7a3fb0');g.addColorStop(.55,'#4a2378');g.addColorStop(1,'#1f0d36');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const spark=(x,y,r,a)=>{c.fillStyle='rgba(255,236,160,'+a+')';c.beginPath();for(let i=0;i<8;i++){const an=i*Math.PI/4-Math.PI/2,rr=i%2?r*.35:r;c.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}c.closePath();c.fill()};
+  for(let i=0;i<40;i++)spark((i*397+50)%W,(i*263+30)%H,5+(i%5)*3,.2+(i%4)*.12);
+  c.strokeStyle='#c58cff';c.lineWidth=10;c.beginPath();c.roundRect(30,30,W-60,H-60,48);c.stroke();
+  c.textAlign='center';c.textBaseline='alphabetic';
+  c.font='800 104px "Baloo 2",system-ui,sans-serif';c.fillStyle='#b5306f';c.fillText("Melissa's Magic",W/2,182);c.fillStyle='#ffc94d';c.fillText("Melissa's Magic",W/2,174);
+  c.font='700 52px "Baloo 2",system-ui,sans-serif';c.fillStyle='#fff4fb';c.fillText('I won all 3 rounds!',W/2,262);
+  c.font='800 210px "Baloo 2",system-ui,sans-serif';c.fillStyle='#ffffff';c.fillText(total.toLocaleString(),W/2,470);
+  c.font='700 44px "Baloo 2",system-ui,sans-serif';c.fillStyle='#d4b8e8';c.fillText('points on '+DIFFS[diff].label+(isBest?'  ·  New best!':''),W/2,540);
+  c.font='600 34px "Baloo 2",system-ui,sans-serif';c.fillStyle='#d4b8e8';c.fillText('Rounds: '+roundScores.map(v=>v.toLocaleString()).join('  ·  '),W/2,596);
+  paintPet(c,0,W/2-260,770,220);paintPet(c,2,W/2,760,240);paintPet(c,1,W/2+260,770,220);
+  paintPet(c,4,150,650,100);paintPet(c,3,W-150,650,100);paintPet(c,5,150,890,90);paintPet(c,4,W-150,890,90);
+  c.font='700 40px "Baloo 2",system-ui,sans-serif';c.fillStyle='#ffc94d';c.fillText('Can you beat my score?',W/2,940);
+  c.font='600 32px "Baloo 2",system-ui,sans-serif';c.fillStyle='#ffffff';c.fillText(GAME_URL.replace('https://','').replace(/\/$/,''),W/2,995);
+  return cv;
+}
+function prepareShare(total,isBest){
+  scoreFile=null;if(scoreURL){URL.revokeObjectURL(scoreURL);scoreURL=null}
+  scoreText='✨🐾 I won all three rounds of Melissa\'s Magic on '+DIFFS[diff].label+' with '+total.toLocaleString()+' points! Can you beat my score? 🐱🐶';
+  const cv=makeScoreCard(total,isBest);
+  cv.toBlob(b=>{if(!b)return;scoreFile=new File([b],'melissas-magic-score.jpg',{type:'image/jpeg'});scoreURL=URL.createObjectURL(b)},'image/jpeg',.92);
+}
+async function shareScore(){
+  const text=scoreText+' '+GAME_URL;
+  if(scoreFile&&navigator.canShare&&navigator.canShare({files:[scoreFile]})){
+    try{await navigator.share({files:[scoreFile],text,title:"Melissa's Magic"});return}catch(e){if(e&&e.name==='AbortError')return}
+  }
+  // fallback: show the picture with save, text and copy options
+  const d=$('scoreDlg');$('scoreImg').src=scoreURL||'';$('scoreSave').href=scoreURL||'#';
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  $('scoreSms').href='sms:'+(ios?'&':'?')+'body='+encodeURIComponent(text);
+  d.showModal();
+}
+$('shareScoreB').addEventListener('click',()=>{sfx('pick');shareScore()});
+$('scoreX').addEventListener('click',()=>$('scoreDlg').close());
+$('scoreCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(scoreText+' '+GAME_URL);$('scoreCopy').textContent='Copied!'}catch(e){$('scoreCopy').textContent='Copy failed'}setTimeout(()=>$('scoreCopy').textContent='Copy message',1500)});
+
 const rules=$('rules');
 $('helpB').addEventListener('click',()=>rules.showModal());
 $('rulesX').addEventListener('click',()=>rules.close());
@@ -866,7 +932,7 @@ makeBoard(); setDiff(diff,false); hud(); requestAnimationFrame(loop);
   ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);cell=44;drawPet(i,22,23,1,5);
   const sp=document.createElement('span');sp.textContent=n;li.append(c,sp);$('crew').append(li)});
  ctx=main;cell=mc}
-window.__game={celebrate,paint(c2d,type,x,y,size){const m=ctx,mc=cell;ctx=c2d;cell=size;try{drawPet(type,x,y,1,5)}finally{ctx=m;cell=mc}},SONGS,get songIdx(){return songIdx},playSong(i,bar=0){songIdx=i;song=prepSong(SONGS[i]);stopMusic();startMusic();step=bar*song.epb},validSwaps(){const o=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=N||c2>=N)continue;swapCells({r,c},{r:r2,c:c2});const ok=findMatches().cells.length>0;swapCells({r,c},{r:r2,c:c2});if(ok)o.push([{r,c},{r:r2,c:c2}])}return o},get audioNodes(){return {audio,musicBus,sfxBus,musicOn,sfxOn,playing:!!musicTimer}},get state(){return state},get score(){return score},get moves(){return moves},findMove,trySwap,startLevel,LEVELS,get hint(){return hint}};
+window.__game={celebrate,get roundScores(){return roundScores},get scoreReady(){return !!scoreFile},shareScore,paint(c2d,type,x,y,size){const m=ctx,mc=cell;ctx=c2d;cell=size;try{drawPet(type,x,y,1,5)}finally{ctx=m;cell=mc}},SONGS,get songIdx(){return songIdx},playSong(i,bar=0){songIdx=i;song=prepSong(SONGS[i]);stopMusic();startMusic();step=bar*song.epb},validSwaps(){const o=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=N||c2>=N)continue;swapCells({r,c},{r:r2,c:c2});const ok=findMatches().cells.length>0;swapCells({r,c},{r:r2,c:c2});if(ok)o.push([{r,c},{r:r2,c:c2}])}return o},get audioNodes(){return {audio,musicBus,sfxBus,musicOn,sfxOn,playing:!!musicTimer}},get state(){return state},get score(){return score},get moves(){return moves},findMove,trySwap,startLevel,LEVELS,get hint(){return hint}};
 }
 </script>
 </body>
