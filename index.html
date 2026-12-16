@@ -222,13 +222,15 @@ function findMove(){
 
 function startLevel(i){
   level=i; score=0; moves=LEVELS[i].moves; sel=null; hint=null; combo=0;
-  makeBoard(); state='fall'; pending='settle'; ov.classList.remove('show'); cv.focus({preventScroll:true}); hud();
+  makeBoard(); state='fall'; pending='settle'; ov.classList.remove('show'); cv.focus({preventScroll:true});
+  pickSong(); if(musicTimer){stopMusic();startMusic()}
+  hud();
 }
 
 function hud(){
   const L=LEVELS[level];
   $('lvl').textContent=(level+1)+' of '+LEVELS.length;
-  $('host').textContent='Hosted by '+L.host;
+  $('host').textContent='Hosted by '+L.host+(song?' \u00b7 \u266a '+song.name:'');
   $('sc').textContent=score.toLocaleString();
   $('tg').textContent=L.target.toLocaleString();
   $('mv').textContent=moves;
@@ -367,32 +369,90 @@ const SFX={
 };
 function sfx(name,...a){if(!sfxOn)return;try{SFX[name](...a)}catch(e){}}
 
-/* background tune: an original, gentle 8-bar loop in F major at 96 bpm */
-const BPM=96, EIGHTH=60/BPM/2;
+/* background music: 10 original songs, one picked at random for each round.
+   Melodies are written as scale degrees (1-7), ' = octave up, , = octave down, . = rest, - = hold.
+   Chords are scale degrees per bar; "4/5" splits the bar between two chords. */
+const SONGS=[
+ {name:'Sunny Window',key:65,mode:'major',bpm:96,epb:8,lead:'triangle',bass:'root5',perc:'hat',
+  chords:['1','6','4','5','1','3','4/5','1'],
+  mel:['5 . 3 5 6 5 3 .','3 . 1 3 5 . 3 2','4 . 6 5 4 3 2 .','2 3 4 5 . 5 6 7','1\' . 7 6 5 . 3 5','7 . 5 3 7, . 2 3','4 5 6 . 5 6 7 2\'','1\' . . 5 1\' . . .']},
+ {name:'Kitten Waltz',key:67,mode:'major',bpm:132,epb:6,lead:'sine',bass:'oompah',perc:'soft',echo:true,
+  chords:['1','4','5','1','6','2','5','1'],
+  mel:['3 - 5 - 1\' -','6 - - 5 4 3','2 - 4 - 7 -','1 - - - . .','3 - 6 - 1\' -','2\' - 1\' - 6 -','5 - 4 - 2 -','1 - - - . .']},
+ {name:"Tito's Walk",key:70,mode:'major',bpm:104,epb:8,swing:.18,lead:'triangle',bass:'walk',perc:'hat',
+  chords:['1','6','2','5','1','4','2/5','1'],
+  mel:['1 . 3 5 . 6 5 .','3 . 1 . 6, . 1 .','2 . 4 6 . 5 4 .','7, . 2 . 5 . . .','1 . 3 5 1\' . 7 6','4 . 6 . 1\' . 6 .','5 4 3 2 . 4 3 2','1 . . . . . . .']},
+ {name:'Moonlit Purr',key:69,mode:'minor',bpm:80,epb:8,lead:'sine',bass:'arp',perc:'soft',echo:true,
+  chords:['1','6','3','7','1','4','5','1'],
+  mel:['5 - - 3 4 5 - .','3 - 1 - 6, - . .','3 - 5 - 1\' 7 5 .','7 - - 6 5 - . .','5 - 6 - 7 1\' - 7','6 - 4 - 3 2 1 .','2 - 5 - 4 3 2 7,','1 - - - - . . .']},
+ {name:'Yarn Ball Bounce',key:60,mode:'major',bpm:120,epb:8,lead:'square',bass:'octave',perc:'hat',
+  chords:['1','1','4','5','1','6','4/5','1'],
+  mel:['1\' 5 3 5 1\' . 7 6','5 . 3 . 5 . . .','6 4 6 1\' 6 . 5 4','5 . 2 . 5 . 7 .','1\' 5 3 5 1\' . 2\' 1\'','6 . 1\' . 3\' . 2\' .','1\' 6 4 6 5 4 2 7,','1 . 5 . 1\' . . .']},
+ {name:'Sleepy Sunbeam',key:62,mode:'major',bpm:72,epb:8,lead:'sine',bass:'arp',perc:'none',echo:true,
+  chords:['1','5','6','4','1','4','5','1'],
+  mel:['3 - - 2 1 - 2 -','7, - - 1 2 - 5 -','6 - - 5 3 - 1 -','4 - - 3 2 - - -','3 - 5 - 1\' - 7 -','6 - 4 - 6 - 1\' -','7 - 6 - 5 - 2 -','1 - - - - - - -']},
+ {name:'Treat Time Polka',key:63,mode:'major',bpm:138,epb:8,lead:'square',bass:'oompah',perc:'hat',
+  chords:['1','5','5','1','1','4','5','1'],
+  mel:['5 5 6 5 3 . 1 .','2 2 3 2 7, . 5, .','2 3 4 2 7, . 5 .','3 2 1 . 1 . . .','5 5 6 5 1\' . 5 .','6 6 1\' 6 4 . 6 .','5 4 3 2 5 . 7, .','1 . 3 . 1 . . .']},
+ {name:'Paw Print Parade',key:67,mode:'major',bpm:112,epb:8,lead:'triangle',bass:'root5',perc:'march',
+  chords:['1','4','1','5','1','4','5','1'],
+  mel:['1 . 1 3 5 . 5 .','6 . 4 . 6 . 1\' .','5 . 3 . 1 . 3 5','2 . . 5, 7, . 2 .','1 . 1 3 5 . 1\' .','1\' . 6 . 4 . 6 .','5 3 1 3 2 . 7, .','1 . 5, . 1 . . .']},
+ {name:'Window Birds',key:64,mode:'minor',bpm:100,epb:8,lead:'sine',bass:'root5',perc:'hat',echo:true,
+  chords:['1','4','7','3','6','4','5','1'],
+  mel:['1\' . 7 5 . 4 5 .','1\' . 7 5 4 . . .','7 . 5 4 . 2 4 .','3 . 5 . 1\' . . .','6 . 1\' 6 5 . 3 .','4 . 6 4 1 . 4 .','5 . 7 5 2\' . 7 .','1\' . . . 5 . . .']},
+ {name:'Cozy Blanket',key:68,mode:'major',bpm:88,epb:8,lead:'triangle',bass:'arp',perc:'soft',
+  chords:['1','3','4','1','1','6','2','5'],
+  mel:['1 - 2 3 5 - 3 .','7, - 1 2 3 - 2 .','4 - 3 4 6 - 5 4','3 - - - 2 - . .','1 - 2 3 5 - 1\' .','6 - 5 3 1 - 3 .','2 - 3 4 3 - 2 1','7, - 1 2 5 - - .']}
+];
+const SCALES={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10]};
 const n=m=>440*Math.pow(2,(m-69)/12);
-// chords per bar (MIDI roots): F, Dm, Bb, C, F, Am, Bb-C, F
-const CHORDS=[[53,57,60],[50,53,57],[46,50,53],[48,52,55],[53,57,60],[45,48,52],[46,50,53],[53,57,60]];
-const BASS=[41,38,34,36,41,33,34,41];
-// melody: 8 eighths per bar, null = rest
-const MEL=[
- [72,null,69,72,74,72,69,null],[69,null,65,69,72,null,69,67],
- [70,null,74,72,70,69,67,null],[67,69,70,72,null,72,74,76],
- [77,null,76,74,72,null,69,72],[76,null,72,69,64,null,67,69],
- [70,72,74,null,72,74,76,79],[77,null,null,72,77,null,null,null]];
+function deg(song,d,oct=0){const sc=SCALES[song.mode];const i=d-1;return song.key+sc[((i%7)+7)%7]+12*(Math.floor(i/7)+oct)}
+function triad(song,d){return [deg(song,d),deg(song,d+2),deg(song,d+4)]}
+function prepSong(song){
+  if(song.bars)return song;
+  song.bars=song.mel.map((bar,bi)=>{
+    const toks=bar.trim().split(/\s+/), ev=[];
+    toks.forEach((tk,e)=>{
+      if(tk==='-'){if(ev.length)ev[ev.length-1].len++;return}
+      if(tk==='.')return;
+      const d=parseInt(tk,10), up=(tk.match(/'/g)||[]).length, down=(tk.match(/,/g)||[]).length;
+      ev.push({e,m:deg(song,d,up-down),len:1});
+    });
+    const ch=song.chords[bi].split('/').map(Number);
+    return {ev,ch};
+  });
+  return song;
+}
+let songIdx=-1, song=null;
+function pickSong(){let i;do{i=rnd(SONGS.length)}while(SONGS.length>1&&i===songIdx);songIdx=i;song=prepSong(SONGS[i]);return song}
 let musicTimer=null, nextNoteT=0, step=0;
 function scheduleMusic(){
-  const a=audio; if(!a)return;
+  const a=audio; if(!a||!song)return;
+  const S=song, E=60/S.bpm/2, P=S.epb, half=P/2;
   while(nextNoteT<a.currentTime+.25){
-    const bar=Math.floor(step/8)%8, e=step%8, t=nextNoteT-a.currentTime;
-    if(e===0){CHORDS[bar].forEach(m=>tone(n(m+12),EIGHTH*7.5,{type:'sine',v:.022,at:t,attack:.08,bus:musicBus}));tone(n(BASS[bar]),EIGHTH*3,{type:'triangle',v:.06,at:t,attack:.01,bus:musicBus})}
-    if(e===4)tone(n(BASS[bar]+7),EIGHTH*3,{type:'triangle',v:.045,at:t,bus:musicBus});
-    if(bar===6&&e===4)CHORDS[3].forEach(m=>tone(n(m+12),EIGHTH*3.5,{type:'sine',v:.02,at:t,attack:.05,bus:musicBus}));
-    const m=MEL[bar][e]; if(m)tone(n(m),EIGHTH*1.8,{type:'triangle',v:.035,at:t,attack:.01,bus:musicBus});
-    if(e%2===1)noise(.04,{v:.012,at:t,freq:8000,q:.6,bus:musicBus});
-    nextNoteT+=EIGHTH; step++;
+    const bi=Math.floor(step/P)%S.bars.length, e=step%P, bar=S.bars[bi];
+    const chordDeg=bar.ch.length>1&&e>=half?bar.ch[1]:bar.ch[0], tri=triad(S,chordDeg);
+    let t=nextNoteT-a.currentTime; if(S.swing&&e%2===1)t+=S.swing*E;
+    const T=(f,d,o)=>tone(n(f),d,Object.assign({at:t,bus:musicBus},o));
+    // pads
+    if(S.bass!=='oompah'&&(e===0||(e===half&&bar.ch.length>1))){const len=bar.ch.length>1?half:P;tri.forEach(m=>T(m-12,E*(len-.4),{type:'sine',v:.02,attack:.08}))}
+    // bass
+    const root=tri[0]-24, fifth=tri[2]-24;
+    if(S.bass==='root5'){if(e===0)T(root,E*3,{type:'triangle',v:.06});if(e===half)T(fifth,E*3,{type:'triangle',v:.045})}
+    else if(S.bass==='walk'){if(e%2===0){const nextRoot=triad(S,S.bars[(bi+1)%S.bars.length].ch[0])[0]-24;const w=[root,tri[1]-24,fifth,nextRoot-1][e/2];T(w,E*1.7,{type:'triangle',v:.06})}}
+    else if(S.bass==='arp'){if(e%2===0){const w=[root,fifth,root+12,fifth][(e/2)%4];T(w,E*1.9,{type:'triangle',v:.045})}}
+    else if(S.bass==='octave'){T(e%2?root+12:root,E*.9,{type:'triangle',v:.05})}
+    else if(S.bass==='oompah'){if(e===0)T(root,E*1.8,{type:'triangle',v:.06});else if(P===8&&e===4)T(fifth,E*1.8,{type:'triangle',v:.05});else if(e%2===0)tri.forEach(m=>T(m-12,E*.8,{type:'sine',v:.018}))}
+    // melody
+    for(const x of bar.ev)if(x.e===e){T(x.m,E*(x.len-.1)+E*.6,{type:S.lead,v:S.lead==='square'?.018:.035,attack:.01});if(S.echo)T(x.m+12,E*x.len*.8,{type:'sine',v:.008,at:t+E*1.5})}
+    // percussion
+    if(S.perc==='hat'&&e%2===1)noise(.04,{v:.012,at:t,freq:8000,q:.6,bus:musicBus});
+    else if(S.perc==='soft'&&e===half)noise(.06,{v:.008,at:t,freq:6000,q:.6,bus:musicBus});
+    else if(S.perc==='march'){if(e===2||e===6)noise(.09,{v:.03,at:t,freq:1800,q:.9,bus:musicBus});else if(e%2===1)noise(.03,{v:.009,at:t,freq:8000,q:.6,bus:musicBus})}
+    nextNoteT+=E; step++;
   }
 }
-function startMusic(){if(!musicOn||musicTimer)return;const a=ac();if(!a)return;nextNoteT=a.currentTime+.1;step=0;musicTimer=setInterval(scheduleMusic,60);scheduleMusic()}
+function startMusic(){if(!musicOn||musicTimer)return;const a=ac();if(!a)return;if(!song)pickSong();nextNoteT=a.currentTime+.1;step=0;musicTimer=setInterval(scheduleMusic,60);scheduleMusic()}
 function stopMusic(){clearInterval(musicTimer);musicTimer=null}
 document.addEventListener('visibilitychange',()=>{if(!audio)return;if(document.hidden)audio.suspend();else audio.resume().then(()=>{if(audio&&audio.state!=='running')audioStale=true}).catch(()=>{audioStale=true})});
 addEventListener('pageshow',e=>{if(e.persisted&&audio)audioStale=true});
@@ -412,7 +472,7 @@ let gameStarted=false;
 
 let ovAction=null;
 function show(title,text,btn,fn){ovT.textContent=title;ovP.textContent=text;ovB.textContent=btn;ovAction=fn;ov.classList.add('show');setTimeout(()=>ovB.focus(),50)}
-ovB.onclick=()=>{stopCelebrate();gameStarted=true;startMusic();const f=ovAction||(()=>startLevel(0));ovAction=null;f()};
+ovB.onclick=()=>{stopCelebrate();gameStarted=true;const f=ovAction||(()=>startLevel(0));ovAction=null;f();startMusic()};
 
 function update(dt){
   t+=dt;
@@ -668,7 +728,7 @@ makeBoard(); hud(); requestAnimationFrame(loop);
   ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);cell=44;drawPet(i,22,23,1,5);
   const sp=document.createElement('span');sp.textContent=n;li.append(c,sp);$('crew').append(li)});
  ctx=main;cell=mc}
-window.__game={celebrate,validSwaps(){const o=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=N||c2>=N)continue;swapCells({r,c},{r:r2,c:c2});const ok=findMatches().cells.length>0;swapCells({r,c},{r:r2,c:c2});if(ok)o.push([{r,c},{r:r2,c:c2}])}return o},get audioNodes(){return {audio,musicBus,sfxBus,musicOn,sfxOn,playing:!!musicTimer}},get state(){return state},get score(){return score},get moves(){return moves},findMove,trySwap,startLevel,LEVELS,get hint(){return hint}};
+window.__game={celebrate,SONGS,get songIdx(){return songIdx},playSong(i){songIdx=i;song=prepSong(SONGS[i]);stopMusic();startMusic()},validSwaps(){const o=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=N||c2>=N)continue;swapCells({r,c},{r:r2,c:c2});const ok=findMatches().cells.length>0;swapCells({r,c},{r:r2,c:c2});if(ok)o.push([{r,c},{r:r2,c:c2}])}return o},get audioNodes(){return {audio,musicBus,sfxBus,musicOn,sfxOn,playing:!!musicTimer}},get state(){return state},get score(){return score},get moves(){return moves},findMove,trySwap,startLevel,LEVELS,get hint(){return hint}};
 }
 </script>
 </body>
