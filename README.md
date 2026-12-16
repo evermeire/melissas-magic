@@ -15,6 +15,6 @@ Swap neighbouring pieces to line up three or more of the same kind: Luca (a soft
 
 ## About
 
-The whole game is one file, `index.html`, with no build step. All of the pet art is drawn in code on an HTML canvas. It is published with GitHub Pages from the `main` branch.
+The whole game is one file, `index.html`, with no build step. All of the pet art is drawn in code on an HTML canvas. The PNG icons and `og-image.jpg` (the link preview shown in Messages and social apps) were rendered from that same art. It is published with GitHub Pages from the `main` branch.
 
 Based on the gameplay of [Coral Cascade](https://github.com/evermeire/coral-cascade).

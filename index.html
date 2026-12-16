@@ -4,7 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Melissa's Magic</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2a1446">
+<meta name="description" content="A cozy cat &amp; dog match-three game starring Luca, Finn and Tito. Swap the pets, chain matches and win all three rounds!">
+<link rel="canonical" href="https://evermeire.github.io/melissas-magic/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Melissa's Magic">
+<meta property="og:title" content="Melissa's Magic">
+<meta property="og:description" content="A cozy cat &amp; dog match-three game starring Luca, Finn and Tito. Swap the pets, chain matches and win all three rounds!">
+<meta property="og:url" content="https://evermeire.github.io/melissas-magic/">
+<meta property="og:image" content="https://evermeire.github.io/melissas-magic/og-image.jpg">
+<meta property="og:image:secure_url" content="https://evermeire.github.io/melissas-magic/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Melissa's Magic: cartoon faces of Luca, Tito and Finn on a sparkly purple background">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Melissa's Magic">
+<meta name="twitter:description" content="A cozy cat &amp; dog match-three game starring Luca, Finn and Tito. Swap the pets, chain matches and win all three rounds!">
+<meta name="twitter:image" content="https://evermeire.github.io/melissas-magic/og-image.jpg">
 <meta name="claude:search" content="Melissa's Magic is a browser match-three puzzle game full of cats and dogs. Swap neighbouring kittens, puppies, paw prints and bones with the arrow keys, mouse or touch to line up three or more, set off chain reactions, and reach each round's score before the moves run out.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -814,7 +835,7 @@ makeBoard(); hud(); requestAnimationFrame(loop);
   ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);cell=44;drawPet(i,22,23,1,5);
   const sp=document.createElement('span');sp.textContent=n;li.append(c,sp);$('crew').append(li)});
  ctx=main;cell=mc}
-window.__game={celebrate,SONGS,get songIdx(){return songIdx},playSong(i,bar=0){songIdx=i;song=prepSong(SONGS[i]);stopMusic();startMusic();step=bar*song.epb},validSwaps(){const o=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=N||c2>=N)continue;swapCells({r,c},{r:r2,c:c2});const ok=findMatches().cells.length>0;swapCells({r,c},{r:r2,c:c2});if(ok)o.push([{r,c},{r:r2,c:c2}])}return o},get audioNodes(){return {audio,musicBus,sfxBus,musicOn,sfxOn,playing:!!musicTimer}},get state(){return state},get score(){return score},get moves(){return moves},findMove,trySwap,startLevel,LEVELS,get hint(){return hint}};
+window.__game={celebrate,paint(c2d,type,x,y,size){const m=ctx,mc=cell;ctx=c2d;cell=size;try{drawPet(type,x,y,1,5)}finally{ctx=m;cell=mc}},SONGS,get songIdx(){return songIdx},playSong(i,bar=0){songIdx=i;song=prepSong(SONGS[i]);stopMusic();startMusic();step=bar*song.epb},validSwaps(){const o=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=N||c2>=N)continue;swapCells({r,c},{r:r2,c:c2});const ok=findMatches().cells.length>0;swapCells({r,c},{r:r2,c:c2});if(ok)o.push([{r,c},{r:r2,c:c2}])}return o},get audioNodes(){return {audio,musicBus,sfxBus,musicOn,sfxOn,playing:!!musicTimer}},get state(){return state},get score(){return score},get moves(){return moves},findMove,trySwap,startLevel,LEVELS,get hint(){return hint}};
 }
 </script>
 </body>
