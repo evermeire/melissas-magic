@@ -296,15 +296,41 @@ function afterTurn(){
 /* ---------- sound ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v==='1'}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v?'1':'0')}catch(e){}}};
 let sfxOn=store.get('mm-sfx',true), musicOn=store.get('mm-music',true), sfxBus=null, musicBus=null, noiseBuf=null;
+// iPhone: use the "playback" audio session so sound follows the current output (speaker or Bluetooth)
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let audioStale=false;
 function ac(){
-  if(!audio){try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
+  if(audio&&audioStale){resetAudio()}
+  if(!audio){try{audio=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch(e){return null}
+    {const me=audio;me.onstatechange=()=>{if(audio===me&&me.state==='interrupted')audioStale=true}}
     const comp=audio.createDynamicsCompressor();comp.connect(audio.destination);
     sfxBus=audio.createGain();sfxBus.gain.value=sfxOn?1:0;sfxBus.connect(comp);
     musicBus=audio.createGain();musicBus.gain.value=musicOn?.55:0;musicBus.connect(comp);
     noiseBuf=audio.createBuffer(1,audio.sampleRate*.3,audio.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
-  if(audio.state==='suspended')audio.resume();
+  if(audio.state!=='running'&&!document.hidden)audio.resume().catch(()=>{});
   return audio;
 }
+// Throw the old context away (after a headphone/Bluetooth switch or an interruption) and build a fresh one.
+function resetAudio(){
+  const wasPlaying=!!musicTimer; stopMusic();
+  const old=audio; audio=null; sfxBus=musicBus=null; audioStale=false;
+  try{old&&old.close()}catch(e){}
+  if(wasPlaying)musicWanted=true;
+}
+let musicWanted=false;
+function kickAudio(){
+  if(!audio&&!musicWanted)return;
+  const a=ac(); if(!a)return;
+  if(a.state!=='running'){
+    a.resume().then(()=>{if(audio&&audio.state!=='running'){resetAudio();ac();if(musicWanted)restartMusic()}}).catch(()=>{resetAudio();ac();restartMusic()});
+  }
+  restartMusic();
+}
+function restartMusic(){if(musicWanted&&musicOn&&gameStarted&&!musicTimer){musicWanted=false;startMusic()}}
+// every tap or key press makes sure the audio output is alive (iOS only lets audio restart inside a user gesture)
+for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,kickAudio,{capture:true,passive:true});
+// a new output device (Bluetooth headphones connecting or disconnecting) leaves Safari's old context silent
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(audio){audioStale=true;const p=!!musicTimer;resetAudio();if(p){musicWanted=true;ac();restartMusic()}}});
 function tone(f,d,{type='triangle',v=.06,at=0,slide=0,bus,attack=.005}={}){
   const a=ac();if(!a)return;const t0=a.currentTime+at;
   const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);
@@ -368,7 +394,8 @@ function scheduleMusic(){
 }
 function startMusic(){if(!musicOn||musicTimer)return;const a=ac();if(!a)return;nextNoteT=a.currentTime+.1;step=0;musicTimer=setInterval(scheduleMusic,60);scheduleMusic()}
 function stopMusic(){clearInterval(musicTimer);musicTimer=null}
-document.addEventListener('visibilitychange',()=>{if(!audio)return;if(document.hidden)audio.suspend();else audio.resume()});
+document.addEventListener('visibilitychange',()=>{if(!audio)return;if(document.hidden)audio.suspend();else audio.resume().then(()=>{if(audio&&audio.state!=='running')audioStale=true}).catch(()=>{audioStale=true})});
+addEventListener('pageshow',e=>{if(e.persisted&&audio)audioStale=true});
 
 function paintToggles(){
   const m=$('musicB'),s=$('sfxB');
